@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00f0ff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bater Ponto" />
+  <title>PONTO // DANIEL LAUTERBACH</title>
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyber: {
+              bg: '#050711',
+              panel: '#0b1021',
+              panel2: '#111833',
+              cyan: '#00f0ff',
+              pink: '#ff2a85',
+              yellow: '#facc15',
+              green: '#00ff9d'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --card-alpha: 0;
+      --card-alpha-deep: 0;
+      --theme-bg: #050711;
+      --theme-grid-a: rgba(0, 240, 255, 0.14);
+      --theme-grid-b: rgba(255, 42, 133, 0.14);
+      --theme-border: rgba(0, 240, 255, 0.42);
+      --theme-accent: #00f0ff;
+      --theme-accent-alt: #ff2a85;
+      --theme-text: #ecfeff;
+      --theme-muted: rgba(165, 243, 252, 0.72);
+      --theme-card-r: 16;
+      --theme-card-g: 26;
+      --theme-card-b: 54;
+      --theme-deep-r: 7;
+      --theme-deep-g: 12;
+      --theme-deep-b: 26;
+      --theme-btn-grad: linear-gradient(90deg, #00c8ff 0%, #00f0ff 55%, #ff2a85 100%);
+      --theme-btn-fg: #050711;
+    }
+
+    body.theme-blue {
+      --theme-bg: #050711;
+      --theme-grid-a: rgba(0, 240, 255, 0.14);
+      --theme-grid-b: rgba(255, 42, 133, 0.14);
+      --theme-border: rgba(0, 240, 255, 0.42);
+      --theme-accent: #00f0ff;
+      --theme-accent-alt: #ff2a85;
+      --theme-text: #ecfeff;
+      --theme-muted: rgba(165, 243, 252, 0.72);
+      --theme-card-r: 16;
+      --theme-card-g: 26;
+      --theme-card-b: 54;
+      --theme-deep-r: 7;
+      --theme-deep-g: 12;
+      --theme-deep-b: 26;
+      --theme-btn-grad: linear-gradient(90deg, #00c8ff 0%, #00f0ff 55%, #ff2a85 100%);
+      --theme-btn-fg: #050711;
+    }
+
+    body.theme-green {
+      --theme-bg: #020804;
+      --theme-grid-a: rgba(0, 255, 102, 0.14);
+      --theme-grid-b: rgba(34, 197, 94, 0.11);
+      --theme-border: rgba(0, 255, 102, 0.45);
+      --theme-accent: #00ff66;
+      --theme-accent-alt: #4ade80;
+      --theme-text: #86efac;
+      --theme-muted: rgba(134, 239, 172, 0.72);
+      --theme-card-r: 4;
+      --theme-card-g: 22;
+      --theme-card-b: 10;
+      --theme-deep-r: 2;
+      --theme-deep-g: 10;
+      --theme-deep-b: 5;
+      --theme-btn-grad: linear-gradient(90deg, #16a34a 0%, #00ff66 100%);
+      --theme-btn-fg: #021206;
+    }
+
+    body.theme-yellow {
+      --theme-bg: #050502;
+      --theme-grid-a: rgba(250, 204, 21, 0.14);
+      --theme-grid-b: rgba(234, 179, 8, 0.11);
+      --theme-border: rgba(250, 204, 21, 0.45);
+      --theme-accent: #facc15;
+      --theme-accent-alt: #fde047;
+      --theme-text: #fef08a;
+      --theme-muted: rgba(254, 240, 138, 0.72);
+      --theme-card-r: 24;
+      --theme-card-g: 19;
+      --theme-card-b: 3;
+      --theme-deep-r: 10;
+      --theme-deep-g: 8;
+      --theme-deep-b: 1;
+      --theme-btn-grad: linear-gradient(90deg, #eab308 0%, #facc15 100%);
+      --theme-btn-fg: #140f00;
+    }
+
+    body.theme-white {
+      --theme-bg: #070708;
+      --theme-grid-a: rgba(248, 250, 252, 0.14);
+      --theme-grid-b: rgba(203, 213, 225, 0.11);
+      --theme-border: rgba(248, 250, 252, 0.45);
+      --theme-accent: #f8fafc;
+      --theme-accent-alt: #e2e8f0;
+      --theme-text: #f8fafc;
+      --theme-muted: rgba(226, 232, 240, 0.72);
+      --theme-card-r: 20;
+      --theme-card-g: 20;
+      --theme-card-b: 24;
+      --theme-deep-r: 8;
+      --theme-deep-g: 8;
+      --theme-deep-b: 10;
+      --theme-btn-grad: linear-gradient(90deg, #cbd5e1 0%, #ffffff 100%);
+      --theme-btn-fg: #09090b;
+    }
+
+    body {
+      background-color: var(--theme-bg);
+      background-image:
+        linear-gradient(var(--theme-grid-a) 1px, transparent 1px),
+        linear-gradient(90deg, var(--theme-grid-b) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--theme-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    body.theme-green .text-cyan-300,
+    body.theme-green .text-cyan-200,
+    body.theme-green .text-cyan-100,
+    body.theme-green .text-cyan-50,
+    body.theme-green .text-pink-400,
+    body.theme-green .text-pink-300,
+    body.theme-green .text-pink-200,
+    body.theme-green .text-yellow-300,
+    body.theme-green .text-yellow-200,
+    body.theme-green .text-emerald-300,
+    body.theme-green .text-emerald-200 {
+      color: #4ade80 !important;
+    }
+
+    body.theme-yellow .text-cyan-300,
+    body.theme-yellow .text-cyan-200,
+    body.theme-yellow .text-cyan-100,
+    body.theme-yellow .text-cyan-50,
+    body.theme-yellow .text-pink-400,
+    body.theme-yellow .text-pink-300,
+    body.theme-yellow .text-pink-200,
+    body.theme-yellow .text-yellow-300,
+    body.theme-yellow .text-yellow-200,
+    body.theme-yellow .text-emerald-300,
+    body.theme-yellow .text-emerald-200 {
+      color: #facc15 !important;
+    }
+
+    body.theme-white .text-cyan-300,
+    body.theme-white .text-cyan-200,
+    body.theme-white .text-cyan-100,
+    body.theme-white .text-cyan-50,
+    body.theme-white .text-pink-400,
+    body.theme-white .text-pink-300,
+    body.theme-white .text-pink-200,
+    body.theme-white .text-yellow-300,
+    body.theme-white .text-yellow-200,
+    body.theme-white .text-emerald-300,
+    body.theme-white .text-emerald-200 {
+      color: #f8fafc !important;
+    }
+
+    body:not(.theme-blue) .border-cyan-400\/42,
+    body:not(.theme-blue) .border-cyan-400\/40,
+    body:not(.theme-blue) .border-cyan-400\/34,
+    body:not(.theme-blue) .border-cyan-400\/28,
+    body:not(.theme-blue) .border-cyan-400\/25,
+    body:not(.theme-blue) .border-cyan-400\/20,
+    body:not(.theme-blue) .border-pink-500\/70,
+    body:not(.theme-blue) .border-pink-500\/60,
+    body:not(.theme-blue) .border-emerald-400\/60,
+    body:not(.theme-blue) .border-emerald-400\/50,
+    body:not(.theme-blue) .border-yellow-400\/60,
+    body:not(.theme-blue) .border-yellow-400\/50 {
+      border-color: var(--theme-border) !important;
+    }
+
+    .cyber-topper {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(5, 7, 17, 0.96) 50%, rgba(255, 255, 255, 0.05));
+      border-bottom: 1px solid var(--theme-border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+    .cyber-card {
+      position: relative;
+      background: linear-gradient(
+        155deg,
+        rgba(var(--theme-card-r), var(--theme-card-g), var(--theme-card-b), var(--card-alpha)),
+        rgba(var(--theme-deep-r), var(--theme-deep-g), var(--theme-deep-b), var(--card-alpha-deep))
+      );
+      backdrop-filter: blur(4px) saturate(130%);
+      -webkit-backdrop-filter: blur(4px) saturate(130%);
+      border: 1px solid var(--theme-border);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+    .cyber-glass-sub {
+      background: rgba(var(--theme-deep-r), var(--theme-deep-g), var(--theme-deep-b), calc(var(--card-alpha) * 0.65));
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      border: 1px solid var(--theme-border);
+    }
+    .cyber-btn-primary {
+      background: var(--theme-btn-grad);
+      color: var(--theme-btn-fg);
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.35);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+    .cyber-input {
+      background-color: rgba(var(--theme-deep-r), var(--theme-deep-g), var(--theme-deep-b), 0.14);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      border: 1px solid var(--theme-border);
+      color: var(--theme-text);
+    }
+    .cyber-input:focus {
+      outline: none;
+      border-color: var(--theme-accent);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+    }
+    .cyber-range-vertical {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      width: 6px;
+      height: 84px;
+      accent-color: var(--theme-accent);
+      cursor: pointer;
+    }
+    .theme-swatch-btn {
+      width: 16px;
+      height: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .theme-swatch-btn:hover {
+      transform: scale(1.12);
+    }
+    .theme-swatch-btn.is-active {
+      outline: 2px solid #ffffff;
+      outline-offset: 1px;
+      transform: scale(1.12);
+    }
+    .neon-text-cyan {
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+    }
+    @keyframes pulseBorderPink {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 42, 133, 0.35); }
+      50% { box-shadow: 0 0 32px rgba(0, 240, 255, 0.55); }
+    }
+    .offday-alert-glow {
+      animation: pulseBorderPink 1.8s infinite;
+    }
+  </style>
+</head>
+<body class="theme-blue min-h-screen selection:bg-pink-500 selection:text-white">
+  <!-- Topper -->
+  <div class="cyber-topper w-full">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2 py-0.5 text-xs font-black uppercase tracking-widest bg-cyan-400 text-[#050711]">
+          Ponto
+        </span>
+        <span class="text-sm sm:text-base font-black tracking-wider text-pink-400 truncate">
+          Daniel Lauterbach
+        </span>
+      </div>
+      <span class="text-[10px] font-bold uppercase tracking-widest text-cyan-200/60 shrink-0">
+        // OPERADOR
+      </span>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-30 bg-[#050711]/90 backdrop-blur border-b border-cyan-400/25">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 bg-cyan-400/15 border border-cyan-400 text-cyan-300 flex items-center justify-center font-black shadow-[0_0_12px_rgba(0,240,255,0.25)] shrink-0">
+          SYS
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-black tracking-widest uppercase text-cyan-300 neon-text-cyan truncate">
+              PONTO // TERMINAL_01
+            </h1>
+            <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider border border-yellow-400/50 bg-yellow-400/10 text-yellow-300">
+              <span id="statusDot" class="w-2 h-2 bg-yellow-400 animate-ping"></span>
+              <span id="statusText">CONECTANDO</span>
+            </span>
+            <span id="pendingSyncBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider border border-pink-500/60 bg-pink-500/15 text-pink-300">
+              0 NA FILA SQLITE
+            </span>
+          </div>
+          <p class="text-[11px] text-cyan-200/60 truncate">
+            RTDB: pontoe-f6648-default-rtdb // ALERTA_FOLGA_22H10
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="https://verponto.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3 py-2 border border-pink-500/60 bg-pink-500/10 hover:bg-pink-500/25 text-pink-300 text-xs font-bold uppercase tracking-wider transition"
+        >
+          <span>ESPELHO_RH</span>
+          <span>&gt;&gt;</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Alerta de Folga (Véspera às 22:10) -->
+  <div id="offDayAlertBanner" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-4">
+    <div class="cyber-card offday-alert-glow border-pink-500 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm">
+        <p class="font-black uppercase tracking-widest text-pink-400 flex items-center gap-2">
+          <span>🔔 [ALERTA DE ESCALA // 22:10] AMANHÃ É SUA FOLGA!</span>
+        </p>
+        <p id="offDayAlertText" class="text-xs sm:text-sm text-cyan-100 font-bold mt-1">
+          Folga programada para amanhã.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btnReplayOffAlertSound"
+          type="button"
+          class="px-3 py-2 border border-cyan-400/70 bg-cyan-400/15 hover:bg-cyan-400/30 text-cyan-200 text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          🔊 SOM
+        </button>
+        <button
+          id="btnDismissOffAlert"
+          type="button"
+          class="px-4 py-2 border border-emerald-400 bg-emerald-400/20 hover:bg-emerald-400/35 text-emerald-200 text-xs font-black uppercase tracking-wider cursor-pointer"
+        >
+          CIENTE ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="diagnosticBanner" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-4">
+    <div class="cyber-card border-yellow-400/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-yellow-200">
+        <p class="font-bold uppercase tracking-wider text-yellow-300" id="diagnosticTitle">
+          [OFFLINE / REDE RESTRITA] GRAVANDO EM SQLITE LOCAL
+        </p>
+        <p class="text-xs opacity-90 mt-1" id="diagnosticDetail">
+          Registros salvos no banco SQLite e enviados ao Firebase assim que a conexão restabelecer.
+        </p>
+      </div>
+      <button
+        id="btnRetrySync"
+        type="button"
+        class="px-3.5 py-2 border border-yellow-300 bg-yellow-400/20 hover:bg-yellow-400/35 text-yellow-200 text-xs font-bold uppercase tracking-wider shrink-0 transition cursor-pointer"
+      >
+        SYNC_NOW
+      </button>
+    </div>
+  </div>
+
+  <!-- Aviso de Batida Repetida / Fora de Sequência (somente batida normal) -->
+  <div id="duplicateWarningBanner" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-4">
+    <div class="cyber-card border-pink-500/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-pink-200">
+        <p class="font-bold uppercase tracking-wider text-pink-400">
+          [AVISO DE SEQUÊNCIA] BATIDA REPETIDA OU FORA DA ORDEM
+        </p>
+        <p id="duplicateWarningText" class="text-xs opacity-95 mt-1"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btnCancelDuplicate"
+          type="button"
+          class="cyber-input px-3.5 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          CANCELAR
+        </button>
+        <button
+          id="btnConfirmDuplicate"
+          type="button"
+          class="px-3.5 py-2 border border-pink-400 bg-pink-500/25 hover:bg-pink-500/40 text-pink-100 text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          GRAVAR MESMO ASSIM
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Modal da Câmera para Fotografar o Display -->
+  <div id="cameraModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+    <div class="cyber-card w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-cyan-400/20 pb-2.5">
+        <div>
+          <h3 id="cameraModalTitle" class="text-xs sm:text-sm font-black uppercase tracking-widest text-cyan-300">
+            // FOTO_DISPLAY_EMPRESA
+          </h3>
+          <p id="cameraPunchInfo" class="text-[11px] text-pink-400 font-bold mt-0.5">
+            BATIDA REGISTRADA
+          </p>
+        </div>
+        <button
+          id="btnSkipCamera"
+          type="button"
+          class="px-2.5 py-1 border border-cyan-400/40 text-cyan-200 text-xs font-bold uppercase cursor-pointer"
+        >
+          FECHAR
+        </button>
+      </div>
+
+      <div class="relative bg-black border border-cyan-400/30 aspect-[4/3] overflow-hidden flex items-center justify-center">
+        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <img id="cameraPreviewImg" alt="Foto do display" class="hidden w-full h-full object-contain bg-black" />
+        <canvas id="cameraCanvas" class="hidden"></canvas>
+        <p id="cameraStatusMsg" class="hidden absolute bottom-2 left-2 right-2 bg-black/75 border border-yellow-400/50 text-yellow-200 text-[11px] px-2.5 py-1.5 text-center"></p>
+      </div>
+
+      <input id="cameraFallbackInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+      <div id="liveCameraControls" class="flex flex-wrap items-center justify-between gap-2">
+        <button
+          id="btnFallbackFileCamera"
+          type="button"
+          class="cyber-input px-3 py-2 text-xs font-bold uppercase cursor-pointer"
+        >
+          CÂMERA NATIVA / ARQUIVO
+        </button>
+        <button
+          id="btnCapturePhoto"
+          type="button"
+          class="cyber-btn-primary px-5 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer"
+        >
+          FOTOGRAFAR DISPLAY
+        </button>
+      </div>
+
+      <div id="capturedPhotoControls" class="hidden flex items-center justify-between gap-2">
+        <button
+          id="btnRetakePhoto"
+          type="button"
+          class="cyber-input px-4 py-2 text-xs font-bold uppercase cursor-pointer"
+        >
+          TIRAR OUTRA
+        </button>
+        <button
+          id="btnSavePhotoProof"
+          type="button"
+          class="px-5 py-2.5 border border-emerald-400 bg-emerald-400/20 hover:bg-emerald-400/35 text-emerald-200 text-xs font-black uppercase tracking-wider cursor-pointer"
+        >
+          SALVAR COMPROVANTE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Expandir Foto Comprovante -->
+  <div id="viewPhotoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4">
+    <div class="cyber-card w-full max-w-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-cyan-400/20 pb-2">
+        <h3 id="viewPhotoTitle" class="text-xs sm:text-sm font-black uppercase tracking-widest text-cyan-300">
+          COMPROVANTE_DISPLAY
+        </h3>
+        <button id="btnCloseViewPhoto" type="button" class="px-2.5 py-1 border border-pink-500/60 bg-pink-500/15 text-pink-300 text-xs font-bold uppercase cursor-pointer">
+          FECHAR [X]
+        </button>
+      </div>
+      <div class="bg-black border border-cyan-400/25 flex items-center justify-center overflow-hidden max-h-[75vh]">
+        <img id="viewPhotoImg" alt="Comprovante do ponto ampliado" class="max-w-full max-h-[75vh] object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <section class="cyber-card p-5 sm:p-7 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-400/20 pb-3">
+        <span class="text-xs font-bold uppercase tracking-widest text-pink-400">
+          // RELÓGIO_OFICIAL [AMERICA/SAO_PAULO]
+        </span>
+        <span id="liveDateDisplay" class="text-xs sm:text-sm font-semibold text-cyan-200">
+          CARREGANDO DATA...
+        </span>
+      </div>
+
+      <div class="pb-5 border-b border-cyan-400/20 flex items-center justify-between gap-4">
+        <div>
+          <div id="liveClockDisplay" class="text-5xl sm:text-6xl font-black tracking-wider tabular-nums text-cyan-300 neon-text-cyan">
+            00:00:00
+          </div>
+          <p class="text-xs text-cyan-200/65 mt-2">
+            AO BATER O PONTO: registra o horário e abre a câmera para fotografar o display da empresa
+          </p>
+        </div>
+
+        <div class="shrink-0 flex items-center gap-1.5">
+          <!-- 4 quadradinhos à esquerda do slide -->
+          <div class="flex flex-col items-center gap-1.5" aria-label="Temas de cor">
+            <button
+              type="button"
+              data-theme-swatch="blue"
+              title="Azul"
+              style="background-color: #00c8ff;"
+              class="theme-swatch-btn is-active"
+            ></button>
+            <button
+              type="button"
+              data-theme-swatch="green"
+              title="Verde"
+              style="background-color: #00ff66;"
+              class="theme-swatch-btn"
+            ></button>
+            <button
+              type="button"
+              data-theme-swatch="yellow"
+              title="Amarelo"
+              style="background-color: #facc15;"
+              class="theme-swatch-btn"
+            ></button>
+            <button
+              type="button"
+              data-theme-swatch="white"
+              title="Branco"
+              style="background-color: #f8fafc;"
+              class="theme-swatch-btn"
+            ></button>
+          </div>
+
+          <div class="cyber-glass-sub px-2 py-1.5 flex flex-col items-center justify-between gap-1">
+            <label for="cardOpacitySlider" class="text-[8px] font-bold uppercase tracking-wider text-cyan-200/80">
+              OPAC.
+            </label>
+            <input
+              id="cardOpacitySlider"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              class="cyber-range-vertical"
+            />
+            <span id="cardOpacityValue" class="text-[9px] font-bold text-pink-400 font-mono">
+              0%
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cyber-glass-sub p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <div>
+              <span class="text-cyan-200/65 uppercase">PRÓXIMA BATIDA:</span>
+              <span id="nextSuggestedPunchLabel" class="font-bold text-pink-400 ml-1 uppercase">ENTRADA</span>
+            </div>
+            <span id="todayScaleBadge" class="inline-flex items-center px-2 py-0.5 border border-emerald-400/50 bg-emerald-400/10 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
+              ESCALA // TRABALHO
+            </span>
+          </div>
+          <span id="todayWorkedPreview" class="text-xs font-bold text-emerald-300">
+            TRABALHADO_HOJE: 00h 00m
+          </span>
+        </div>
+
+        <div id="todayPunchesList" class="flex flex-wrap items-center gap-2 min-h-[36px]">
+          <span class="text-xs text-cyan-200/45">// NENHUMA BATIDA REGISTRADA HOJE</span>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <button
+          id="btnSmartPunch"
+          type="button"
+          class="cyber-btn-primary w-full py-4 px-5 font-black text-sm sm:text-base uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span id="btnSmartPunchText">EXECUTAR BATIDA // ENTRADA</span>
+        </button>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button
+            type="button"
+            data-punch-type="ENTRADA"
+            class="punch-type-btn py-3 px-3 border border-emerald-400/50 bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-300 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+          >
+            [01] ENTRADA
+          </button>
+          <button
+            type="button"
+            data-punch-type="ALMOCO_SAIDA"
+            class="punch-type-btn py-3 px-3 border border-yellow-400/50 bg-yellow-400/10 hover:bg-yellow-400/20 text-yellow-300 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+          >
+            [02] SAÍDA ALM.
+          </button>
+          <button
+            type="button"
+            data-punch-type="ALMOCO_RETORNO"
+            class="punch-type-btn py-3 px-3 border border-cyan-400/50 bg-cyan-400/10 hover:bg-cyan-400/20 text-cyan-300 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+          >
+            [03] RETORNO
+          </button>
+          <button
+            type="button"
+            data-punch-type="SAIDA"
+            class="punch-type-btn py-3 px-3 border border-pink-500/60 bg-pink-500/10 hover:bg-pink-500/20 text-pink-300 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+          >
+            [04] SAÍDA
+          </button>
+        </div>
+
+        <button
+          id="btnTestCameraOnly"
+          type="button"
+          class="w-full py-2.5 px-4 border border-dashed border-cyan-400/50 bg-cyan-400/5 hover:bg-cyan-400/15 text-cyan-200 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+        >
+          📷 TESTAR CÂMERA DO DISPLAY (SEM BATER PONTO)
+        </button>
+      </div>
+
+      <!-- Escala // Dias de Folga + Alerta 22:10 na Véspera -->
+      <div class="pt-4 border-t border-cyan-400/20 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-pink-400">
+            // ESCALA [DIAS DE FOLGA]
+          </h2>
+          <div class="flex items-center gap-2">
+            <button
+              id="btnTestOffDayAlert"
+              type="button"
+              class="px-2.5 py-1 border border-yellow-400/60 bg-yellow-400/15 hover:bg-yellow-400/25 text-yellow-200 text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+            >
+              🔔 TESTAR ALERTA 22:10
+            </button>
+            <span id="offDaysCountLabel" class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+              0 FOLGA(S)
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-4">
+            <label for="scheduleDateInput" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-200/75 mb-1">
+              DATA DA ESCALA
+            </label>
+            <input
+              id="scheduleDateInput"
+              type="date"
+              class="cyber-input w-full px-3 py-2 text-xs sm:text-sm"
+            />
+          </div>
+
+          <div class="sm:col-span-4">
+            <button
+              id="btnToggleOffDay"
+              type="button"
+              class="w-full py-2.5 px-3.5 border border-pink-500/70 bg-pink-500/15 hover:bg-pink-500/25 text-pink-200 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+            >
+              MARCAR / ALTERNAR FOLGA
+            </button>
+          </div>
+
+          <div class="sm:col-span-4">
+            <button
+              id="btnToggleTodayOff"
+              type="button"
+              class="w-full py-2.5 px-3.5 border border-cyan-400/60 bg-cyan-400/10 hover:bg-cyan-400/20 text-cyan-200 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+            >
+              ALTERNAR FOLGA DE HOJE
+            </button>
+          </div>
+        </div>
+
+        <div id="offDaysList" class="flex flex-wrap items-center gap-2 min-h-[32px]">
+          <span class="text-xs text-cyan-200/45">// NENHUM DIA DE FOLGA MARCADO</span>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-cyan-400/20">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-cyan-300">
+              // OVERRIDE_MANUAL [AJUSTE DO DIA E FOTOS INDIVIDUAIS]
+            </h2>
+            <span id="overrideScaleBadge" class="inline-flex items-center px-2 py-0.5 border border-emerald-400/50 bg-emerald-400/10 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
+              DIA DE TRABALHO
+            </span>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-pink-400">
+            ⬆ UPLOAD INDIVIDUAL POR ESTÁGIO
+          </span>
+        </div>
+
+        <form id="manualPunchForm" class="space-y-3">
+          <!-- Inputs de arquivo individuais por estágio -->
+          <input id="photoFile_ENTRADA" type="file" accept="image/*" class="hidden" />
+          <input id="photoFile_ALMOCO_SAIDA" type="file" accept="image/*" class="hidden" />
+          <input id="photoFile_ALMOCO_RETORNO" type="file" accept="image/*" class="hidden" />
+          <input id="photoFile_SAIDA" type="file" accept="image/*" class="hidden" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+            <!-- DATA + LIMPAR REGISTRO DA DATA -->
+            <div class="sm:col-span-2 space-y-1.5">
+              <div>
+                <label for="manualDateInput" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-200/75 mb-1">
+                  DATA
+                </label>
+                <input
+                  id="manualDateInput"
+                  type="date"
+                  required
+                  class="cyber-input w-full px-2.5 py-2 text-xs"
+                />
+              </div>
+              <button
+                id="btnClearDateRecord"
+                type="button"
+                class="w-full px-2 py-1.5 border border-pink-500/70 bg-pink-500/15 hover:bg-pink-500/30 text-pink-200 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer"
+              >
+                🗑 LIMPAR REGISTRO
+              </button>
+            </div>
+
+            <!-- ENTRADA + UPLOAD INDIVIDUAL -->
+            <div class="sm:col-span-2">
+              <label for="manualEntradaInput" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
+                ENTRADA
+              </label>
+              <div class="flex items-center gap-1">
+                <input
+                  id="manualEntradaInput"
+                  type="time"
+                  class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
+                />
+                <button
+                  id="btnUpload_ENTRADA"
+                  type="button"
+                  title="Upload da foto de ENTRADA"
+                  class="shrink-0 w-9 h-9 flex items-center justify-center border border-emerald-400/60 bg-emerald-400/15 hover:bg-emerald-400/30 text-emerald-200 text-xs font-black transition cursor-pointer"
+                >
+                  ⬆
+                </button>
+              </div>
+            </div>
+
+            <!-- SAÍDA ALMOÇO + UPLOAD INDIVIDUAL -->
+            <div class="sm:col-span-2">
+              <label for="manualAlmocoSaidaInput" class="block text-[11px] font-bold uppercase tracking-wider text-yellow-300 mb-1">
+                SAÍDA ALM.
+              </label>
+              <div class="flex items-center gap-1">
+                <input
+                  id="manualAlmocoSaidaInput"
+                  type="time"
+                  class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
+                />
+                <button
+                  id="btnUpload_ALMOCO_SAIDA"
+                  type="button"
+                  title="Upload da foto de SAÍDA ALMOÇO"
+                  class="shrink-0 w-9 h-9 flex items-center justify-center border border-yellow-400/60 bg-yellow-400/15 hover:bg-yellow-400/30 text-yellow-200 text-xs font-black transition cursor-pointer"
+                >
+                  ⬆
+                </button>
+              </div>
+            </div>
+
+            <!-- RETORNO ALMOÇO + UPLOAD INDIVIDUAL -->
+            <div class="sm:col-span-3">
+              <label for="manualAlmocoRetornoInput" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
+                RETORNO
+              </label>
+              <div class="flex items-center gap-1">
+                <input
+                  id="manualAlmocoRetornoInput"
+                  type="time"
+                  class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
+                />
+                <button
+                  id="btnUpload_ALMOCO_RETORNO"
+                  type="button"
+                  title="Upload da foto de RETORNO ALMOÇO"
+                  class="shrink-0 w-9 h-9 flex items-center justify-center border border-cyan-400/60 bg-cyan-400/15 hover:bg-cyan-400/30 text-cyan-200 text-xs font-black transition cursor-pointer"
+                >
+                  ⬆
+                </button>
+              </div>
+            </div>
+
+            <!-- FIM TURNO / SAÍDA + UPLOAD INDIVIDUAL -->
+            <div class="sm:col-span-3">
+              <label for="manualSaidaInput" class="block text-[11px] font-bold uppercase tracking-wider text-pink-300 mb-1">
+                FIM TURNO
+              </label>
+              <div class="flex items-center gap-1">
+                <input
+                  id="manualSaidaInput"
+                  type="time"
+                  class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
+                />
+                <button
+                  id="btnUpload_SAIDA"
+                  type="button"
+                  title="Upload da foto de FIM TURNO / SAÍDA"
+                  class="shrink-0 w-9 h-9 flex items-center justify-center border border-pink-500/60 bg-pink-500/15 hover:bg-pink-500/30 text-pink-200 text-xs font-black transition cursor-pointer"
+                >
+                  ⬆
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Miniaturas individuais por estágio -->
+          <div id="stagePhotosStrip" class="flex flex-wrap items-center gap-2"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <a
+              href="https://verponto.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-bold uppercase tracking-wider text-pink-400 hover:text-pink-300 underline"
+            >
+              ABRIR MONITOR DO RH &gt;&gt;
+            </a>
+
+            <button
+              type="submit"
+              class="px-5 py-2.5 border border-cyan-400 bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+            >
+              GRAVAR_BATIDA
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-4xl mx-auto px-4 sm:px-6 py-6 mt-4 border-t border-cyan-400/20 text-center text-xs text-cyan-200/60">
+    Desenvolvido Por : Daniel Lauterbach Martins
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const DATABASE_URL = "https://pontoe-f6648-default-rtdb.firebaseio.com";
+    const TIMEZONE = "America/Sao_Paulo";
+    const SQLITE_STORAGE_KEY = "pontodigital_v2_cadastro_sqlite_b64";
+    const DISMISSED_ALERTS_KEY = "pontodigital_dismissed_offday_alerts";
+    const CARD_OPACITY_KEY = "pontodigital_card_opacity_pct";
+    const THEME_KEY = "pontodigital_layout_theme";
+    const VALID_THEMES = ["blue", "green", "yellow", "white"];
+    const ALERT_TRIGGER_MINUTES = 22 * 60 + 10; // 22:10 na véspera
+    const PUNCH_ORDER = ["ENTRADA", "ALMOCO_SAIDA", "ALMOCO_RETORNO", "SAIDA"];
+    const PUNCH_LABELS = {
+      ENTRADA: { label: "ENTRADA", cls: "border-emerald-400/60 bg-emerald-400/15 text-emerald-300" },
+      ALMOCO_SAIDA: { label: "SAÍDA ALM.", cls: "border-yellow-400/60 bg-yellow-400/15 text-yellow-300" },
+      ALMOCO_RETORNO: { label: "RETORNO", cls: "border-cyan-400/60 bg-cyan-400/15 text-cyan-300" },
+      SAIDA: { label: "SAÍDA", cls: "border-pink-500/70 bg-pink-500/15 text-pink-300" }
+    };
+
+    const PRESET_OFF_DAYS = [
+      "2026-12-14",
+      "2026-12-20",
+      "2026-12-22",
+      "2026-12-25",
+      "2026-12-29",
+      "2026-12-31"
+    ];
+
+    function buildDefaultScheduleMap() {
+      const map = {};
+      PRESET_OFF_DAYS.forEach((offDateStr) => {
+        map[offDateStr] = {
+          dateStr: offDateStr,
+          status: "FOLGA",
+          noticeDateStr: addDaysToIsoDate(offDateStr, -1),
+          noticeTime: "22:10",
+          updatedAt: 0,
+          synced: 0
+        };
+      });
+      return map;
+    }
+
+    const state = {
+      punches: {},
+      scheduleDays: buildDefaultScheduleMap(),
+      sqliteDb: null,
+      syncing: false,
+      pendingDuplicatePayload: null,
+      activeOffDayAlertDate: null,
+      notifiedAlertDates: new Set(),
+      audioCtx: null,
+      stagePhotos: {
+        ENTRADA: "",
+        ALMOCO_SAIDA: "",
+        ALMOCO_RETORNO: "",
+        SAIDA: ""
+      },
+      activeCameraPunchId: null,
+      isCameraTestMode: false,
+      cameraStream: null,
+      capturedDataUrl: null,
+      dbConnected: false,
+      offlineMode: !navigator.onLine,
+      lastDiagnostic: "Aguardando conexão com pontoe-f6648-default-rtdb.",
+      unsubPunches: null,
+      unsubSchedule: null,
+      unsubProbe: null
+    };
+
+    function applyLayoutTheme(themeName) {
+      const chosen = VALID_THEMES.includes(themeName) ? themeName : "blue";
+      VALID_THEMES.forEach((t) => document.body.classList.remove(`theme-${t}`));
+      document.body.classList.add(`theme-${chosen}`);
+
+      document.querySelectorAll("[data-theme-swatch]").forEach((btn) => {
+        const isCurrent = btn.getAttribute("data-theme-swatch") === chosen;
+        btn.classList.toggle("is-active", isCurrent);
+      });
+
+      try {
+        localStorage.setItem(THEME_KEY, chosen);
+      } catch {}
+    }
+
+    function initLayoutTheme() {
+      let saved = "blue";
+      try {
+        const raw = localStorage.getItem(THEME_KEY);
+        if (raw && VALID_THEMES.includes(raw)) saved = raw;
+      } catch {}
+      applyLayoutTheme(saved);
+    }
+
+    function applyCardOpacity(pct) {
+      const clamped = Math.min(100, Math.max(0, Number(pct) || 0));
+      const baseAlpha = (clamped / 100) * 0.65;
+      const deepAlpha = Math.min(0.92, baseAlpha > 0 ? baseAlpha + 0.05 : 0);
+      document.documentElement.style.setProperty("--card-alpha", baseAlpha.toFixed(3));
+      document.documentElement.style.setProperty("--card-alpha-deep", deepAlpha.toFixed(3));
+
+      const slider = document.getElementById("cardOpacitySlider");
+      const label = document.getElementById("cardOpacityValue");
+      if (slider && String(slider.value) !== String(clamped)) slider.value = String(clamped);
+      if (label) label.textContent = `${clamped}%`;
+
+      try {
+        localStorage.setItem(CARD_OPACITY_KEY, String(clamped));
+      } catch {}
+    }
+
+    function initCardOpacity() {
+      let saved = 0;
+      try {
+        const raw = localStorage.getItem(CARD_OPACITY_KEY);
+        if (raw !== null && raw !== "") saved = Number(raw);
+      } catch {}
+      applyCardOpacity(Number.isNaN(saved) ? 0 : saved);
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const map = {
+        success: "border-emerald-400 bg-[#071a18]/90 text-emerald-200",
+        error: "border-pink-500 bg-[#1e0715]/90 text-pink-200",
+        warning: "border-yellow-400 bg-[#1d1706]/90 text-yellow-200",
+        info: "border-cyan-400 bg-[#071324]/90 text-cyan-200"
+      };
+      const el = document.createElement("div");
+      el.className = `px-4 py-3 border text-xs font-bold uppercase tracking-wider shadow-lg transition-all duration-300 ${map[type] || map.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function unlockAudioContext() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!state.audioCtx) state.audioCtx = new AudioContextClass();
+        if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+      } catch {}
+    }
+
+    function playOffDayAlertSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!state.audioCtx) state.audioCtx = new AudioContextClass();
+        if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+
+        const ctx = state.audioCtx;
+        const now = ctx.currentTime;
+        const notes = [659.25, 880, 1046.5, 1318.51];
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.24, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.32);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.34);
+        });
+      } catch {}
+    }
+
+    function getDismissedOffAlerts() {
+      try {
+        const raw = localStorage.getItem(DISMISSED_ALERTS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function markOffAlertDismissed(targetDateStr) {
+      if (!targetDateStr) return;
+      try {
+        const set = new Set(getDismissedOffAlerts());
+        set.add(targetDateStr);
+        localStorage.setItem(DISMISSED_ALERTS_KEY, JSON.stringify(Array.from(set)));
+      } catch {}
+    }
+
+    function addDaysToIsoDate(dateStr, daysToAdd) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + daysToAdd, 12, 0, 0));
+      const yy = dt.getUTCFullYear();
+      const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getUTCDate()).padStart(2, "0");
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function getNoticeDateForOffDay(offDateStr) {
+      if (!offDateStr) return "";
+      return state.scheduleDays[offDateStr]?.noticeDateStr || addDaysToIsoDate(offDateStr, -1);
+    }
+
+    function triggerOffDayBanner(targetDateStr, isTest = false) {
+      const banner = document.getElementById("offDayAlertBanner");
+      const txt = document.getElementById("offDayAlertText");
+      if (!banner || !txt) return;
+
+      const wk = formatWeekdayShort(targetDateStr);
+      const formatted = formatDateBR(targetDateStr);
+      state.activeOffDayAlertDate = isTest ? null : targetDateStr;
+
+      txt.textContent = isTest
+        ? `[SIMULAÇÃO 22:10] Amanhã (${formatted}${wk ? ` • ${wk}` : ""}) é dia de FOLGA na escala.`
+        : `Amanhã (${formatted}${wk ? ` • ${wk}` : ""}) é seu dia de FOLGA! Aviso programado para a véspera às 22:10.`;
+
+      banner.classList.remove("hidden");
+      playOffDayAlertSound();
+
+      if (!isTest && !state.notifiedAlertDates.has(targetDateStr)) {
+        state.notifiedAlertDates.add(targetDateStr);
+        showToast(`ALERTA 22:10 // AMANHÃ (${formatted}) É FOLGA!`, "warning");
+        if ("Notification" in window && Notification.permission === "granted") {
+          try {
+            new Notification("Ponto // Aviso de Folga (22:10)", {
+              body: `Amanhã (${formatted}${wk ? ` - ${wk}` : ""}) é seu dia de folga na escala.`
+            });
+          } catch {}
+        }
+      }
+    }
+
+    function checkEveOffDayAlert(nowParts) {
+      const currentMinutes = timeToMinutes(nowParts.timeStr);
+      if (currentMinutes === null || currentMinutes < ALERT_TRIGGER_MINUTES) return;
+
+      const dismissed = getDismissedOffAlerts();
+      const dueOffDay = Object.values(state.scheduleDays)
+        .filter((d) => d && d.status === "FOLGA" && d.dateStr)
+        .map((d) => ({
+          offDateStr: d.dateStr,
+          noticeDateStr: getNoticeDateForOffDay(d.dateStr)
+        }))
+        .find((item) => item.noticeDateStr === nowParts.dateStr && !dismissed.includes(item.offDateStr));
+
+      if (!dueOffDay) return;
+
+      if (state.activeOffDayAlertDate !== dueOffDay.offDateStr) {
+        triggerOffDayBanner(dueOffDay.offDateStr, false);
+      }
+    }
+
+    function setupPwaManifest() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="28" fill="#050711"/><rect x="10" y="10" width="172" height="172" rx="22" fill="none" stroke="#00f0ff" stroke-width="8"/><text x="96" y="115" text-anchor="middle" fill="#ff2a85" font-family="monospace" font-weight="bold" font-size="64">P2</text></svg>`;
+        const iconUrl = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(iconSvg)))}`;
+        const manifest = {
+          name: "Ponto // Daniel Lauterbach",
+          short_name: "Ponto",
+          start_url: "./ponto-cadastro.html",
+          display: "standalone",
+          background_color: "#050711",
+          theme_color: "#00f0ff",
+          icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        document.getElementById("pwaManifestLink")?.setAttribute("href", URL.createObjectURL(blob));
+      } catch (err) {
+        console.warn("Manifest ignorado:", err);
+      }
+    }
+
+    function getSaoPauloNowParts(dateObj = new Date()) {
+      const dateStr = new Intl.DateTimeFormat("en-CA", {
+        timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(dateObj);
+      const fullTimeStr = new Intl.DateTimeFormat("en-GB", {
+        timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).format(dateObj);
+      const humanRaw = new Intl.DateTimeFormat("pt-BR", {
+        timeZone: TIMEZONE, weekday: "long", day: "2-digit", month: "long", year: "numeric"
+      }).format(dateObj);
+      const [hh, mm] = fullTimeStr.split(":");
+      return {
+        dateStr,
+        timeStr: `${hh}:${mm}`,
+        fullTimeStr,
+        humanDate: humanRaw.toUpperCase()
+      };
+    }
+
+    function formatDateBR(dStr) {
+      if (!dStr || !/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return dStr || "--";
+      const [y, m, d] = dStr.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatWeekdayShort(dStr) {
+      if (!dStr || !/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return "";
+      const [y, m, d] = dStr.split("-").map(Number);
+      const utcDate = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      return new Intl.DateTimeFormat("pt-BR", { timeZone: TIMEZONE, weekday: "short" })
+        .format(utcDate)
+        .replace(".", "")
+        .toUpperCase();
+    }
+
+    function isOffDay(dateStr) {
+      if (!dateStr) return false;
+      return state.scheduleDays[dateStr]?.status === "FOLGA";
+    }
+
+    function timeToMinutes(t) {
+      if (!t || !/^\d{2}:\d{2}$/.test(t)) return null;
+      const [h, m] = t.split(":").map(Number);
+      return Number.isNaN(h) || Number.isNaN(m) ? null : h * 60 + m;
+    }
+
+    function formatMinutesHM(min) {
+      const abs = Math.round(Math.abs(min));
+      return `${String(Math.floor(abs / 60)).padStart(2, "0")}h ${String(abs % 60).padStart(2, "0")}m`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function bytesToBase64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function persistSqliteToStorage() {
+      if (!state.sqliteDb) return;
+      try {
+        localStorage.setItem(SQLITE_STORAGE_KEY, bytesToBase64(state.sqliteDb.export()));
+      } catch (err) {
+        console.warn("Falha ao persistir SQLite:", err);
+      }
+    }
+
+    function updatePendingSyncBadge() {
+      const badge = document.getElementById("pendingSyncBadge");
+      if (!badge) return;
+      const unsynced = getUnsyncedPunchesFromSqlite();
+      if (unsynced.length > 0) {
+        badge.textContent = `${unsynced.length} NO SQLITE`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function ensurePhotoColumnInSqlite() {
+      if (!state.sqliteDb) return;
+      try {
+        const info = state.sqliteDb.exec("PRAGMA table_info(punches_local)");
+        if (info.length) {
+          const cols = info[0].values.map((r) => r[1]);
+          if (!cols.includes("photoData")) {
+            state.sqliteDb.run("ALTER TABLE punches_local ADD COLUMN photoData TEXT DEFAULT ''");
+          }
+        }
+      } catch {}
+    }
+
+    function ensureScheduleTableInSqlite() {
+      if (!state.sqliteDb) return;
+      try {
+        state.sqliteDb.run(`
+          CREATE TABLE IF NOT EXISTS schedule_local (
+            dateStr TEXT PRIMARY KEY,
+            status TEXT NOT NULL,
+            noticeDateStr TEXT DEFAULT '',
+            noticeTime TEXT DEFAULT '22:10',
+            updatedAt INTEGER NOT NULL,
+            synced INTEGER DEFAULT 0
+          );
+        `);
+        const info = state.sqliteDb.exec("PRAGMA table_info(schedule_local)");
+        if (info.length) {
+          const cols = info[0].values.map((r) => r[1]);
+          if (!cols.includes("noticeDateStr")) {
+            state.sqliteDb.run("ALTER TABLE schedule_local ADD COLUMN noticeDateStr TEXT DEFAULT ''");
+          }
+          if (!cols.includes("noticeTime")) {
+            state.sqliteDb.run("ALTER TABLE schedule_local ADD COLUMN noticeTime TEXT DEFAULT '22:10'");
+          }
+        }
+      } catch {}
+    }
+
+    async function initSqlite() {
+      try {
+        if (typeof window.initSqlJs !== "function") return;
+        const SQL = await window.initSqlJs({
+          locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+        });
+
+        const savedB64 = localStorage.getItem(SQLITE_STORAGE_KEY);
+        if (savedB64) {
+          try {
+            state.sqliteDb = new SQL.Database(base64ToBytes(savedB64));
+          } catch {
+            state.sqliteDb = new SQL.Database();
+          }
+        } else {
+          state.sqliteDb = new SQL.Database();
+        }
+
+        state.sqliteDb.run(`
+          CREATE TABLE IF NOT EXISTS punches_local (
+            id TEXT PRIMARY KEY,
+            dateStr TEXT NOT NULL,
+            timeStr TEXT NOT NULL,
+            type TEXT NOT NULL,
+            note TEXT DEFAULT '',
+            photoData TEXT DEFAULT '',
+            timestamp INTEGER NOT NULL,
+            updatedAt INTEGER NOT NULL,
+            synced INTEGER DEFAULT 0
+          );
+        `);
+        ensurePhotoColumnInSqlite();
+        ensureScheduleTableInSqlite();
+        persistSqliteToStorage();
+        loadLocalSqlitePunches();
+        loadLocalSqliteSchedule();
+        PRESET_OFF_DAYS.forEach((offDateStr) => {
+          if (!state.scheduleDays[offDateStr]) {
+            state.scheduleDays[offDateStr] = {
+              dateStr: offDateStr,
+              status: "FOLGA",
+              noticeDateStr: addDaysToIsoDate(offDateStr, -1),
+              noticeTime: "22:10",
+              updatedAt: 0,
+              synced: 0
+            };
+          } else {
+            if (!state.scheduleDays[offDateStr].noticeDateStr) {
+              state.scheduleDays[offDateStr].noticeDateStr = addDaysToIsoDate(offDateStr, -1);
+            }
+            if (!state.scheduleDays[offDateStr].noticeTime) {
+              state.scheduleDays[offDateStr].noticeTime = "22:10";
+            }
+          }
+        });
+        updatePendingSyncBadge();
+        renderSchedulePanel();
+        renderTodaySummary();
+        prefillOverrideForDate(document.getElementById("manualDateInput")?.value || "");
+        checkEveOffDayAlert(getSaoPauloNowParts());
+      } catch (err) {
+        console.warn("SQLite falhou, usando fallback:", err);
+      }
+    }
+
+    function upsertPunchInSqlite(punch, synced = 0) {
+      if (!state.sqliteDb) return;
+      try {
+        const stmt = state.sqliteDb.prepare(`
+          INSERT OR REPLACE INTO punches_local
+            (id, dateStr, timeStr, type, note, photoData, timestamp, updatedAt, synced)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+        stmt.run([
+          punch.id,
+          punch.dateStr,
+          punch.timeStr,
+          punch.type,
+          punch.note || "",
+          punch.photoData || "",
+          punch.timestamp || Date.now(),
+          punch.updatedAt || Date.now(),
+          synced ? 1 : 0
+        ]);
+        stmt.free();
+        persistSqliteToStorage();
+        updatePendingSyncBadge();
+      } catch (err) {
+        console.warn("Erro ao salvar no SQLite:", err);
+      }
+    }
+
+    function upsertScheduleInSqlite(entry, synced = 0) {
+      if (!state.sqliteDb || !entry?.dateStr) return;
+      ensureScheduleTableInSqlite();
+      try {
+        const stmt = state.sqliteDb.prepare(`
+          INSERT OR REPLACE INTO schedule_local
+            (dateStr, status, noticeDateStr, noticeTime, updatedAt, synced)
+          VALUES (?, ?, ?, ?, ?, ?)
+        `);
+        stmt.run([
+          entry.dateStr,
+          entry.status || "TRABALHO",
+          entry.noticeDateStr || "",
+          entry.noticeTime || "22:10",
+          entry.updatedAt || Date.now(),
+          synced ? 1 : 0
+        ]);
+        stmt.free();
+        persistSqliteToStorage();
+      } catch (err) {
+        console.warn("Erro ao salvar escala no SQLite:", err);
+      }
+    }
+
+    function markScheduleSyncedInSqlite(dateStr) {
+      if (!state.sqliteDb || !dateStr) return;
+      try {
+        const stmt = state.sqliteDb.prepare("UPDATE schedule_local SET synced = 1 WHERE dateStr = ?");
+        stmt.run([dateStr]);
+        stmt.free();
+        persistSqliteToStorage();
+      } catch {}
+    }
+
+    function getUnsyncedScheduleFromSqlite() {
+      if (!state.sqliteDb) return [];
+      ensureScheduleTableInSqlite();
+      try {
+        const res = state.sqliteDb.exec("SELECT dateStr, status, noticeDateStr, noticeTime, updatedAt FROM schedule_local WHERE synced = 0 ORDER BY dateStr ASC");
+        if (!res.length) return [];
+        const [cols, values] = [res[0].columns, res[0].values];
+        return values.map((row) => {
+          const obj = {};
+          cols.forEach((c, idx) => { obj[c] = row[idx]; });
+          return obj;
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    function loadLocalSqliteSchedule() {
+      if (!state.sqliteDb) return;
+      ensureScheduleTableInSqlite();
+      try {
+        const res = state.sqliteDb.exec("SELECT dateStr, status, noticeDateStr, noticeTime, updatedAt, synced FROM schedule_local");
+        if (!res.length) return;
+        const [cols, values] = [res[0].columns, res[0].values];
+        values.forEach((row) => {
+          const obj = {};
+          cols.forEach((c, idx) => { obj[c] = row[idx]; });
+          if (obj.dateStr) {
+            state.scheduleDays[obj.dateStr] = obj;
+          }
+        });
+      } catch {}
+    }
+
+    function deleteDatePunchesFromSqlite(dateStr) {
+      if (!state.sqliteDb || !dateStr) return;
+      try {
+        const stmt = state.sqliteDb.prepare("DELETE FROM punches_local WHERE dateStr = ?");
+        stmt.run([dateStr]);
+        stmt.free();
+        persistSqliteToStorage();
+        updatePendingSyncBadge();
+      } catch (err) {
+        console.warn("Erro ao remover data no SQLite:", err);
+      }
+    }
+
+    function markPunchSyncedInSqlite(id) {
+      if (!state.sqliteDb) return;
+      try {
+        const stmt = state.sqliteDb.prepare("UPDATE punches_local SET synced = 1 WHERE id = ?");
+        stmt.run([id]);
+        stmt.free();
+        persistSqliteToStorage();
+        updatePendingSyncBadge();
+      } catch (err) {
+        console.warn("Erro ao marcar sincronizado no SQLite:", err);
+      }
+    }
+
+    function getUnsyncedPunchesFromSqlite() {
+      if (!state.sqliteDb) return [];
+      try {
+        const res = state.sqliteDb.exec("SELECT id, dateStr, timeStr, type, note, photoData, timestamp, updatedAt FROM punches_local WHERE synced = 0 ORDER BY timestamp ASC");
+        if (!res.length) return [];
+        const [cols, values] = [res[0].columns, res[0].values];
+        return values.map((row) => {
+          const obj = {};
+          cols.forEach((c, idx) => { obj[c] = row[idx]; });
+          return obj;
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    function loadLocalSqlitePunches() {
+      if (!state.sqliteDb) return;
+      try {
+        const res = state.sqliteDb.exec("SELECT id, dateStr, timeStr, type, note, photoData, timestamp, updatedAt, synced FROM punches_local");
+        if (!res.length) return;
+        const [cols, values] = [res[0].columns, res[0].values];
+        values.forEach((row) => {
+          const obj = {};
+          cols.forEach((c, idx) => { obj[c] = row[idx]; });
+          if (!state.punches[obj.id]) state.punches[obj.id] = obj;
+        });
+      } catch {}
+    }
+
+    let db = null;
+    try {
+      const app = initializeApp({ databaseURL: DATABASE_URL });
+      db = getDatabase(app);
+    } catch (err) {
+      state.offlineMode = true;
+      state.lastDiagnostic = `Erro ao inicializar Firebase: ${err?.message || err}`;
+    }
+
+    function updateConnectionUI() {
+      const badge = document.getElementById("statusBadge");
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+      const banner = document.getElementById("diagnosticBanner");
+      if (!badge || !dot || !text || !banner) return;
+
+      if (state.dbConnected && !state.offlineMode && navigator.onLine) {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider border border-emerald-400/60 bg-emerald-400/15 text-emerald-300";
+        dot.className = "w-2 h-2 bg-emerald-400";
+        text.textContent = "ONLINE // RTDB";
+        banner.classList.add("hidden");
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider border border-yellow-400/60 bg-yellow-400/15 text-yellow-300";
+        dot.className = "w-2 h-2 bg-yellow-400";
+        text.textContent = "SQLITE_LOCAL";
+        const detail = document.getElementById("diagnosticDetail");
+        if (detail) detail.textContent = state.lastDiagnostic;
+        banner.classList.remove("hidden");
+      }
+      updatePendingSyncBadge();
+    }
+
+    async function syncSqliteQueueToFirebase() {
+      if (state.syncing || !db || !navigator.onLine) return;
+      const pending = getUnsyncedPunchesFromSqlite();
+      const pendingSchedule = getUnsyncedScheduleFromSqlite();
+      if (!pending.length && !pendingSchedule.length) {
+        state.offlineMode = false;
+        updateConnectionUI();
+        return;
+      }
+
+      state.syncing = true;
+      let sentCount = 0;
+      try {
+        for (const item of pending) {
+          await set(ref(db, `punches/${item.id}`), {
+            dateStr: item.dateStr,
+            timeStr: item.timeStr,
+            type: item.type,
+            note: item.note || "",
+            hasPhoto: Boolean(item.photoData),
+            photoData: item.photoData || "",
+            timestamp: item.timestamp,
+            updatedAt: item.updatedAt,
+            syncedFromSqlite: true
+          });
+          markPunchSyncedInSqlite(item.id);
+          sentCount += 1;
+        }
+        for (const sched of pendingSchedule) {
+          await set(ref(db, `scheduleDays/${sched.dateStr}`), {
+            dateStr: sched.dateStr,
+            status: sched.status || "TRABALHO",
+            noticeDateStr: sched.noticeDateStr || "",
+            noticeTime: sched.noticeTime || "22:10",
+            updatedAt: sched.updatedAt || Date.now()
+          });
+          markScheduleSyncedInSqlite(sched.dateStr);
+          sentCount += 1;
+        }
+        state.offlineMode = false;
+        state.dbConnected = true;
+        updateConnectionUI();
+        if (sentCount > 0) {
+          showToast(`${sentCount} REGISTRO(S) DO SQLITE ENVIADO(S) AO FIREBASE`, "success");
+        }
+      } catch (err) {
+        state.offlineMode = true;
+        state.dbConnected = false;
+        state.lastDiagnostic = `Falha no sync SQLite -> Firebase: ${err?.message || err}`;
+        updateConnectionUI();
+      } finally {
+        state.syncing = false;
+      }
+    }
+
+    function applyScaleBadge(el, off) {
+      if (!el) return;
+      if (off) {
+        el.textContent = "ESCALA // FOLGA";
+        el.className = "inline-flex items-center px-2 py-0.5 border border-pink-500/70 bg-pink-500/15 text-pink-300 text-[10px] font-bold uppercase tracking-wider";
+      } else {
+        el.textContent = "ESCALA // TRABALHO";
+        el.className = "inline-flex items-center px-2 py-0.5 border border-emerald-400/50 bg-emerald-400/10 text-emerald-300 text-[10px] font-bold uppercase tracking-wider";
+      }
+    }
+
+    function renderSchedulePanel() {
+      const { dateStr: today } = getSaoPauloNowParts();
+      const selectedDate = document.getElementById("scheduleDateInput")?.value || today;
+      const overrideDate = document.getElementById("manualDateInput")?.value || today;
+
+      applyScaleBadge(document.getElementById("todayScaleBadge"), isOffDay(today));
+      applyScaleBadge(document.getElementById("overrideScaleBadge"), isOffDay(overrideDate));
+
+      const toggleBtn = document.getElementById("btnToggleOffDay");
+      if (toggleBtn && selectedDate) {
+        toggleBtn.textContent = isOffDay(selectedDate)
+          ? `REMOVER FOLGA (${formatDateBR(selectedDate)})`
+          : `MARCAR FOLGA (${formatDateBR(selectedDate)})`;
+      }
+
+      const offDates = Object.values(state.scheduleDays)
+        .filter((d) => d && d.status === "FOLGA" && d.dateStr)
+        .sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+
+      const countEl = document.getElementById("offDaysCountLabel");
+      if (countEl) {
+        countEl.textContent = `${offDates.length} FOLGA(S)`;
+      }
+
+      const listEl = document.getElementById("offDaysList");
+      if (!listEl) return;
+
+      if (offDates.length === 0) {
+        listEl.innerHTML = `<span class="text-xs text-cyan-200/45">// NENHUM DIA DE FOLGA MARCADO</span>`;
+        return;
+      }
+
+      listEl.innerHTML = offDates
+        .map((d) => {
+          const wk = formatWeekdayShort(d.dateStr);
+          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 border border-pink-500/60 bg-pink-500/15 text-pink-200 text-xs font-bold"><span>FOLGA</span><span class="font-mono text-cyan-200">${escapeHtml(formatDateBR(d.dateStr))}</span><span class="text-[10px] text-pink-300">${escapeHtml(wk)}</span><button type="button" data-remove-off-date="${escapeHtml(d.dateStr)}" title="Tirar folga de ${escapeHtml(formatDateBR(d.dateStr))}" class="ml-0.5 px-1 text-cyan-200 hover:text-white cursor-pointer">×</button></span>`;
+        })
+        .join("");
+    }
+
+    async function toggleOffDay(dateStr) {
+      if (!dateStr) {
+        showToast("SELECIONE UMA DATA NA ESCALA", "warning");
+        return;
+      }
+
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+
+      const currentlyOff = isOffDay(dateStr);
+      const nextStatus = currentlyOff ? "TRABALHO" : "FOLGA";
+      const noticeDateStr = nextStatus === "FOLGA" ? addDaysToIsoDate(dateStr, -1) : "";
+      const noticeTime = nextStatus === "FOLGA" ? "22:10" : "";
+      const updatedAt = Date.now();
+      const entry = { dateStr, status: nextStatus, noticeDateStr, noticeTime, updatedAt };
+
+      state.scheduleDays[dateStr] = { ...entry, synced: 0 };
+      upsertScheduleInSqlite(entry, 0);
+      renderSchedulePanel();
+      checkEveOffDayAlert(getSaoPauloNowParts());
+
+      if (db && navigator.onLine) {
+        try {
+          await set(ref(db, `scheduleDays/${dateStr}`), entry);
+          markScheduleSyncedInSqlite(dateStr);
+          state.scheduleDays[dateStr].synced = 1;
+          state.offlineMode = false;
+          state.dbConnected = true;
+          updateConnectionUI();
+          showToast(
+            currentlyOff
+              ? `${formatDateBR(dateStr)} DEFINIDO COMO TRABALHO`
+              : `${formatDateBR(dateStr)} MARCADO COMO FOLGA (AVISO VÉSPERA 22:10)`,
+            "success"
+          );
+          return;
+        } catch (err) {
+          state.offlineMode = true;
+          state.dbConnected = false;
+          state.lastDiagnostic = `Falha ao salvar escala (${err?.message || err}). Mantido no SQLite.`;
+          updateConnectionUI();
+        }
+      } else {
+        state.offlineMode = true;
+        state.lastDiagnostic = "Sem internet. Escala salva no SQLite local.";
+        updateConnectionUI();
+      }
+
+      showToast(
+        currentlyOff
+          ? `${formatDateBR(dateStr)} -> TRABALHO (SQLITE)`
+          : `${formatDateBR(dateStr)} -> FOLGA (AVISO VÉSPERA 22:10)`,
+        "warning"
+      );
+    }
+
+    function compressImageFileToDataUrl(file, maxW = 640, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Falha ao ler o arquivo de imagem."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Arquivo de imagem inválido."));
+          img.onload = () => {
+            const canvas = document.getElementById("cameraCanvas");
+            if (!canvas) {
+              resolve(String(reader.result || ""));
+              return;
+            }
+            const scale = Math.min(1, maxW / (img.width || maxW));
+            canvas.width = Math.round((img.width || maxW) * scale);
+            canvas.height = Math.round((img.height || 480) * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderStagePhotosStrip() {
+      const strip = document.getElementById("stagePhotosStrip");
+      if (!strip) return;
+
+      const items = PUNCH_ORDER
+        .filter((t) => Boolean(state.stagePhotos[t]))
+        .map((t) => {
+          const meta = PUNCH_LABELS[t] || { label: t, cls: "border-cyan-400/50 bg-cyan-400/10 text-cyan-200" };
+          return `<span class="inline-flex items-center gap-1.5 px-2 py-1 border text-[11px] font-bold ${meta.cls}"><img src="${state.stagePhotos[t]}" alt="Foto ${escapeHtml(meta.label)}" class="w-6 h-6 object-cover border border-white/25" /><span>${escapeHtml(meta.label)}</span><button type="button" data-clear-stage="${escapeHtml(t)}" title="Remover foto de ${escapeHtml(meta.label)}" class="ml-0.5 px-1 text-pink-300 hover:text-white cursor-pointer">×</button></span>`;
+        });
+
+      strip.innerHTML = items.join("");
+    }
+
+    function prefillOverrideForDate(dateStr) {
+      const byType = {
+        ENTRADA: "",
+        ALMOCO_SAIDA: "",
+        ALMOCO_RETORNO: "",
+        SAIDA: ""
+      };
+      const photosByType = {
+        ENTRADA: "",
+        ALMOCO_SAIDA: "",
+        ALMOCO_RETORNO: "",
+        SAIDA: ""
+      };
+
+      if (dateStr) {
+        const dayItems = Object.values(state.punches)
+          .filter((p) => p.dateStr === dateStr)
+          .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+        dayItems.forEach((p) => {
+          if (Object.prototype.hasOwnProperty.call(byType, p.type)) {
+            if (p.timeStr) byType[p.type] = p.timeStr;
+            if (p.photoData) photosByType[p.type] = p.photoData;
+          }
+        });
+      }
+
+      const entEl = document.getElementById("manualEntradaInput");
+      const almSaiEl = document.getElementById("manualAlmocoSaidaInput");
+      const almRetEl = document.getElementById("manualAlmocoRetornoInput");
+      const saiEl = document.getElementById("manualSaidaInput");
+
+      if (entEl) entEl.value = byType.ENTRADA;
+      if (almSaiEl) almSaiEl.value = byType.ALMOCO_SAIDA;
+      if (almRetEl) almRetEl.value = byType.ALMOCO_RETORNO;
+      if (saiEl) saiEl.value = byType.SAIDA;
+
+      state.stagePhotos = photosByType;
+      renderStagePhotosStrip();
+      applyScaleBadge(document.getElementById("overrideScaleBadge"), isOffDay(dateStr));
+    }
+
+    async function clearDateRecords(dateStr) {
+      if (!dateStr) {
+        showToast("SELECIONE UMA DATA NO OVERRIDE", "warning");
+        return;
+      }
+
+      const matchingIds = Object.values(state.punches)
+        .filter((p) => p.dateStr === dateStr)
+        .map((p) => p.id);
+
+      const hadSqliteRows = (() => {
+        if (!state.sqliteDb) return false;
+        try {
+          const stmt = state.sqliteDb.prepare("SELECT COUNT(*) AS cnt FROM punches_local WHERE dateStr = ?");
+          stmt.bind([dateStr]);
+          let cnt = 0;
+          if (stmt.step()) cnt = Number(stmt.getAsObject()?.cnt || 0);
+          stmt.free();
+          return cnt > 0;
+        } catch {
+          return false;
+        }
+      })();
+
+      if (matchingIds.length === 0 && !hadSqliteRows) {
+        prefillOverrideForDate(dateStr);
+        showToast(`NENHUM REGISTRO EM ${formatDateBR(dateStr)}`, "info");
+        return;
+      }
+
+      matchingIds.forEach((id) => {
+        delete state.punches[id];
+      });
+      deleteDatePunchesFromSqlite(dateStr);
+      prefillOverrideForDate(dateStr);
+      renderTodaySummary();
+
+      if (db && navigator.onLine && matchingIds.length > 0) {
+        try {
+          await Promise.all(matchingIds.map((id) => remove(ref(db, `punches/${id}`))));
+          state.offlineMode = false;
+          state.dbConnected = true;
+          updateConnectionUI();
+          showToast(`REGISTROS DE ${formatDateBR(dateStr)} REMOVIDOS`, "success");
+          return;
+        } catch (err) {
+          state.offlineMode = true;
+          state.dbConnected = false;
+          state.lastDiagnostic = `Falha ao remover no Firebase (${err?.message || err}). Removido localmente.`;
+          updateConnectionUI();
+        }
+      }
+
+      showToast(`REGISTROS DE ${formatDateBR(dateStr)} LIMPOS LOCALMENTE`, "warning");
+    }
+
+    function stopCameraStream() {
+      if (state.cameraStream) {
+        try {
+          state.cameraStream.getTracks().forEach((track) => track.stop());
+        } catch {}
+        state.cameraStream = null;
+      }
+      const video = document.getElementById("cameraVideo");
+      if (video) video.srcObject = null;
+    }
+
+    function openCameraModalSync(punchId, record, isTestMode = false) {
+      state.activeCameraPunchId = punchId;
+      state.isCameraTestMode = isTestMode;
+      state.capturedDataUrl = null;
+
+      const titleEl = document.getElementById("cameraModalTitle");
+      const infoEl = document.getElementById("cameraPunchInfo");
+      const saveBtn = document.getElementById("btnSavePhotoProof");
+      const previewEl = document.getElementById("cameraPreviewImg");
+      const videoEl = document.getElementById("cameraVideo");
+      const liveCtrls = document.getElementById("liveCameraControls");
+      const capCtrls = document.getElementById("capturedPhotoControls");
+      const statusMsg = document.getElementById("cameraStatusMsg");
+
+      if (isTestMode) {
+        if (titleEl) titleEl.textContent = "// MODO_TESTE_CAMERA [SEM GRAVAR]";
+        if (infoEl) infoEl.textContent = "SIMULAÇÃO DE FOTO DO DISPLAY — NENHUM DADO SERÁ SALVO";
+        if (saveBtn) saveBtn.textContent = "CONCLUIR TESTE (SEM SALVAR)";
+      } else {
+        if (titleEl) titleEl.textContent = "// FOTO_DISPLAY_EMPRESA";
+        const lbl = PUNCH_LABELS[record?.type]?.label || record?.type || "BATIDA";
+        if (infoEl) infoEl.textContent = `${lbl} // ${record?.timeStr || ""} (${record?.dateStr || ""})`;
+        if (saveBtn) saveBtn.textContent = "SALVAR COMPROVANTE";
+      }
+
+      if (previewEl) previewEl.classList.add("hidden");
+      if (videoEl) videoEl.classList.remove("hidden");
+      if (liveCtrls) liveCtrls.classList.remove("hidden");
+      if (capCtrls) capCtrls.classList.add("hidden");
+      if (statusMsg) statusMsg.classList.add("hidden");
+
+      const modal = document.getElementById("cameraModal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (statusMsg) {
+          statusMsg.textContent = "Use 'CÂMERA NATIVA / ARQUIVO' para abrir a câmera do aparelho.";
+          statusMsg.classList.remove("hidden");
+        }
+        return;
+      }
+
+      stopCameraStream();
+      navigator.mediaDevices
+        .getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        })
+        .then((stream) => {
+          if (!state.activeCameraPunchId && !state.isCameraTestMode) {
+            stream.getTracks().forEach((t) => t.stop());
+            return;
+          }
+          state.cameraStream = stream;
+          if (videoEl) {
+            videoEl.srcObject = stream;
+            videoEl.play?.().catch(() => {});
+          }
+        })
+        .catch(() => {
+          if (statusMsg) {
+            statusMsg.textContent = "Câmera ao vivo bloqueada ou sem permissão. Toque em 'CÂMERA NATIVA / ARQUIVO'.";
+            statusMsg.classList.remove("hidden");
+          }
+        });
+    }
+
+    function closeCameraModal() {
+      stopCameraStream();
+      state.activeCameraPunchId = null;
+      state.isCameraTestMode = false;
+      state.capturedDataUrl = null;
+      const modal = document.getElementById("cameraModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function captureFrameFromVideo() {
+      const video = document.getElementById("cameraVideo");
+      const canvas = document.getElementById("cameraCanvas");
+      if (!video || !canvas || !video.videoWidth || !video.videoHeight) {
+        document.getElementById("cameraFallbackInput")?.click();
+        return;
+      }
+      const maxW = 640;
+      const scale = Math.min(1, maxW / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * scale);
+      canvas.height = Math.round(video.videoHeight * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      state.capturedDataUrl = canvas.toDataURL("image/jpeg", 0.65);
+
+      const preview = document.getElementById("cameraPreviewImg");
+      if (preview) {
+        preview.src = state.capturedDataUrl;
+        preview.classList.remove("hidden");
+      }
+      video.classList.add("hidden");
+      document.getElementById("liveCameraControls")?.classList.add("hidden");
+      document.getElementById("capturedPhotoControls")?.classList.remove("hidden");
+      stopCameraStream();
+    }
+
+    async function handleFileCameraChange(file) {
+      if (!file) return;
+      try {
+        state.capturedDataUrl = await compressImageFileToDataUrl(file, 640, 0.65);
+        const preview = document.getElementById("cameraPreviewImg");
+        if (preview) {
+          preview.src = state.capturedDataUrl;
+          preview.classList.remove("hidden");
+        }
+        document.getElementById("cameraVideo")?.classList.add("hidden");
+        document.getElementById("liveCameraControls")?.classList.add("hidden");
+        document.getElementById("capturedPhotoControls")?.classList.remove("hidden");
+        stopCameraStream();
+      } catch (err) {
+        showToast(err?.message || "ERRO AO CARREGAR FOTO", "error");
+      }
+    }
+
+    async function saveCapturedPhotoProof() {
+      if (state.isCameraTestMode) {
+        showToast("TESTE DE CÂMERA CONCLUÍDO (NADA FOI GRAVADO)", "info");
+        closeCameraModal();
+        return;
+      }
+
+      const punchId = state.activeCameraPunchId;
+      const photoData = state.capturedDataUrl;
+      if (!punchId || !photoData || !state.punches[punchId]) {
+        closeCameraModal();
+        return;
+      }
+
+      const updatedAt = Date.now();
+      const updated = {
+        ...state.punches[punchId],
+        photoData,
+        updatedAt
+      };
+      state.punches[punchId] = updated;
+      upsertPunchInSqlite(updated, updated.synced === 1 ? 1 : 0);
+      renderTodaySummary();
+
+      if (db && navigator.onLine) {
+        try {
+          await set(ref(db, `punches/${punchId}/hasPhoto`), true);
+          await set(ref(db, `punches/${punchId}/photoData`), photoData);
+          await set(ref(db, `punches/${punchId}/updatedAt`), updatedAt);
+        } catch {}
+      }
+
+      showToast("MINIATURA E COMPROVANTE SALVOS", "success");
+      closeCameraModal();
+    }
+
+    function openPhotoViewer(punch) {
+      if (!punch?.photoData) return;
+      const lbl = PUNCH_LABELS[punch.type]?.label || punch.type;
+      const title = document.getElementById("viewPhotoTitle");
+      const img = document.getElementById("viewPhotoImg");
+      if (title) title.textContent = `${lbl} // ${punch.timeStr} (${punch.dateStr})`;
+      if (img) img.src = punch.photoData;
+      const modal = document.getElementById("viewPhotoModal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function getNextPunchType(dayPunches) {
+      if (dayPunches.length === 0) return "ENTRADA";
+      if (dayPunches.length === 1) return "ALMOCO_SAIDA";
+      if (dayPunches.length === 2) return "ALMOCO_RETORNO";
+      if (dayPunches.length === 3) return "SAIDA";
+      const used = new Set(dayPunches.map((p) => p.type));
+      for (const t of PUNCH_ORDER) if (!used.has(t)) return t;
+      return dayPunches.length % 2 === 0 ? "ENTRADA" : "SAIDA";
+    }
+
+    function checkSequenceWarning({ dateStr, timeStr, type }) {
+      const sameDay = Object.values(state.punches)
+        .filter((p) => p.dateStr === dateStr)
+        .sort((a, b) => (timeToMinutes(a.timeStr) ?? 0) - (timeToMinutes(b.timeStr) ?? 0));
+
+      if (sameDay.length === 0) return null;
+      const last = sameDay[sameDay.length - 1];
+      const lbl = PUNCH_LABELS[type]?.label || type;
+      const lastLbl = PUNCH_LABELS[last.type]?.label || last.type;
+
+      if (last.type === type) {
+        return `Já existe ${lastLbl} às ${last.timeStr} em ${dateStr}. Registrar ${lbl} (${timeStr}) em sequência pode ser duplicidade.`;
+      }
+
+      const expected = getNextPunchType(sameDay);
+      if (expected !== type) {
+        const expLbl = PUNCH_LABELS[expected]?.label || expected;
+        return `A última batida do dia foi ${lastLbl} (${last.timeStr}). Esperado: ${expLbl}, mas você selecionou ${lbl} (${timeStr}).`;
+      }
+
+      return null;
+    }
+
+    function showDuplicateWarning(message, payload) {
+      state.pendingDuplicatePayload = payload;
+      const txt = document.getElementById("duplicateWarningText");
+      if (txt) txt.textContent = message;
+      document.getElementById("duplicateWarningBanner")?.classList.remove("hidden");
+      showToast("BATIDA REPETIDA / FORA DA SEQUÊNCIA", "warning");
+    }
+
+    function hideDuplicateWarning() {
+      state.pendingDuplicatePayload = null;
+      document.getElementById("duplicateWarningBanner")?.classList.add("hidden");
+    }
+
+    function renderTodaySummary() {
+      const { dateStr: today } = getSaoPauloNowParts();
+      const dayPunches = Object.values(state.punches)
+        .filter((p) => p.dateStr === today)
+        .sort((a, b) => (timeToMinutes(a.timeStr) ?? 0) - (timeToMinutes(b.timeStr) ?? 0));
+
+      const nextType = getNextPunchType(dayPunches);
+      const nextLabel = PUNCH_LABELS[nextType]?.label || nextType;
+      const nextEl = document.getElementById("nextSuggestedPunchLabel");
+      const smartEl = document.getElementById("btnSmartPunchText");
+      if (nextEl) nextEl.textContent = nextLabel;
+      if (smartEl) smartEl.textContent = `EXECUTAR BATIDA // ${nextLabel}`;
+
+      const mins = dayPunches.map((p) => timeToMinutes(p.timeStr)).filter((v) => v !== null);
+      let worked = 0;
+      for (let i = 0; i + 1 < mins.length; i += 2) {
+        if (mins[i + 1] > mins[i]) worked += mins[i + 1] - mins[i];
+      }
+      const workedEl = document.getElementById("todayWorkedPreview");
+      if (workedEl) workedEl.textContent = `TRABALHADO_HOJE: ${formatMinutesHM(worked)}`;
+
+      const listEl = document.getElementById("todayPunchesList");
+      if (!listEl) return;
+
+      if (dayPunches.length === 0) {
+        listEl.innerHTML = `<span class="text-xs text-cyan-200/45">// NENHUMA BATIDA REGISTRADA HOJE</span>`;
+      } else {
+        listEl.innerHTML = dayPunches
+          .map((p) => {
+            const meta = PUNCH_LABELS[p.type] || { label: p.type, cls: "border-cyan-400/50 bg-cyan-400/10 text-cyan-200" };
+            const qTag = p.synced === 0 ? ` [SQLITE]` : "";
+            const thumbHtml = p.photoData
+              ? `<button type="button" data-view-photo-id="${escapeHtml(p.id)}" title="Clique para ampliar a foto" class="ml-1 inline-flex items-center gap-1 p-0.5 border border-cyan-300/70 bg-black/70 hover:border-pink-400 transition cursor-pointer shrink-0"><img src="${p.photoData}" alt="Miniatura ${escapeHtml(meta.label)}" class="w-7 h-7 object-cover" /></button>`
+              : "";
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-1 border text-xs font-bold ${meta.cls}">${escapeHtml(meta.label)} <span class="font-mono">${escapeHtml(p.timeStr)}</span>${qTag}${thumbHtml}</span>`;
+          })
+          .join("");
+      }
+
+      applyScaleBadge(document.getElementById("todayScaleBadge"), isOffDay(today));
+    }
+
+    async function writeSingleRecord({ dateStr, timeStr, type, note = "", photoData = "", baseTs = Date.now(), indexOffset = 0 }) {
+      const nowTs = baseTs + indexOffset;
+      const existing = Object.values(state.punches)
+        .filter((p) => p.dateStr === dateStr && p.type === type)
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))[0];
+
+      const id = existing ? existing.id : `p_${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
+      const resolvedPhoto = photoData || existing?.photoData || "";
+      const record = {
+        dateStr,
+        timeStr,
+        type,
+        note: note || existing?.note || "",
+        photoData: resolvedPhoto,
+        timestamp: existing?.timestamp || nowTs,
+        updatedAt: nowTs
+      };
+
+      upsertPunchInSqlite({ id, ...record }, 0);
+      state.punches[id] = { id, ...record, synced: 0 };
+
+      if (db && navigator.onLine) {
+        try {
+          await set(ref(db, `punches/${id}`), {
+            dateStr: record.dateStr,
+            timeStr: record.timeStr,
+            type: record.type,
+            note: record.note,
+            hasPhoto: Boolean(record.photoData),
+            photoData: record.photoData || "",
+            timestamp: record.timestamp,
+            updatedAt: record.updatedAt
+          });
+          markPunchSyncedInSqlite(id);
+          if (state.punches[id]) state.punches[id].synced = 1;
+          state.offlineMode = false;
+          state.dbConnected = true;
+        } catch (err) {
+          state.offlineMode = true;
+          state.dbConnected = false;
+          state.lastDiagnostic = `Firebase indisponível (${err?.message || err}). Mantido no SQLite.`;
+        }
+      } else {
+        state.offlineMode = true;
+        state.lastDiagnostic = "Sem internet. Salvo no SQLite local para sincronização automática.";
+      }
+
+      return { id, ...record };
+    }
+
+    async function registerPunch({ dateStr, timeStr, type, note = "", photoData = "", openCameraAfter = true, skipSequenceCheck = false }) {
+      if (!dateStr || !timeStr) {
+        showToast("INFORME DATA E HORÁRIO VÁLIDOS", "error");
+        return false;
+      }
+
+      if (!skipSequenceCheck) {
+        const warningMsg = checkSequenceWarning({ dateStr, timeStr, type });
+        if (warningMsg) {
+          showDuplicateWarning(warningMsg, { dateStr, timeStr, type, note, photoData, openCameraAfter });
+          return false;
+        }
+      }
+
+      hideDuplicateWarning();
+
+      const nowTs = Date.now();
+      const id = `p_${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
+      const record = { dateStr, timeStr, type, note: note.trim(), photoData: photoData || "", timestamp: nowTs, updatedAt: nowTs };
+
+      upsertPunchInSqlite({ id, ...record }, 0);
+      state.punches[id] = { id, ...record, synced: 0 };
+      renderTodaySummary();
+
+      if (openCameraAfter && !record.photoData) {
+        openCameraModalSync(id, record, false);
+      }
+
+      if (db && navigator.onLine) {
+        try {
+          await set(ref(db, `punches/${id}`), {
+            dateStr: record.dateStr,
+            timeStr: record.timeStr,
+            type: record.type,
+            note: record.note,
+            hasPhoto: Boolean(record.photoData),
+            photoData: record.photoData || "",
+            timestamp: record.timestamp,
+            updatedAt: record.updatedAt
+          });
+          markPunchSyncedInSqlite(id);
+          if (state.punches[id]) state.punches[id].synced = 1;
+          state.offlineMode = false;
+          state.dbConnected = true;
+          updateConnectionUI();
+          renderTodaySummary();
+          showToast(`${PUNCH_LABELS[type]?.label || type} [${timeStr}] REGISTRADO`, "success");
+          return true;
+        } catch (err) {
+          state.offlineMode = true;
+          state.dbConnected = false;
+          state.lastDiagnostic = `Firebase indisponível (${err?.message || err}). Mantido no SQLite.`;
+          updateConnectionUI();
+        }
+      } else {
+        state.offlineMode = true;
+        state.lastDiagnostic = "Sem internet. Salvo no SQLite local para sincronização automática.";
+        updateConnectionUI();
+      }
+
+      showToast(`${PUNCH_LABELS[type]?.label || type} [${timeStr}] SALVO NO SQLITE`, "warning");
+      return true;
+    }
+
+    async function saveOverrideBatch({ dateStr, entries }) {
+      if (!dateStr) {
+        showToast("INFORME A DATA DO OVERRIDE", "error");
+        return false;
+      }
+
+      const filled = entries.filter((e) => Boolean(e.timeStr));
+      if (!filled.length) {
+        showToast("PREENCHA AO MENOS UM HORÁRIO NO OVERRIDE", "warning");
+        return false;
+      }
+
+      const baseTs = Date.now();
+      for (let i = 0; i < filled.length; i++) {
+        const item = filled[i];
+        await writeSingleRecord({
+          dateStr,
+          timeStr: item.timeStr,
+          type: item.type,
+          note: "Override manual",
+          photoData: item.photoData || "",
+          baseTs,
+          indexOffset: i
+        });
+      }
+
+      updateConnectionUI();
+      renderTodaySummary();
+      prefillOverrideForDate(dateStr);
+
+      if (state.offlineMode || !state.dbConnected) {
+        showToast(`OVERRIDE (${filled.length} BATIDA(S)) SALVO NO SQLITE`, "warning");
+      } else {
+        showToast(`OVERRIDE (${filled.length} BATIDA(S)) GRAVADO`, "success");
+      }
+      return true;
+    }
+
+    function startListeners() {
+      if (typeof state.unsubPunches === "function") state.unsubPunches();
+      if (typeof state.unsubSchedule === "function") state.unsubSchedule();
+      if (typeof state.unsubProbe === "function") state.unsubProbe();
+
+      if (!db || !navigator.onLine) {
+        state.offlineMode = true;
+        state.dbConnected = false;
+        updateConnectionUI();
+        renderSchedulePanel();
+        renderTodaySummary();
+        return;
+      }
+
+      try {
+        state.unsubProbe = onValue(
+          ref(db, "/"),
+          () => {
+            state.dbConnected = true;
+            state.offlineMode = false;
+            updateConnectionUI();
+            syncSqliteQueueToFirebase();
+          },
+          (err) => {
+            state.dbConnected = false;
+            state.offlineMode = true;
+            state.lastDiagnostic = `Erro Firebase: ${err?.message || err}`;
+            updateConnectionUI();
+          }
+        );
+
+        state.unsubPunches = onValue(
+          ref(db, "punches"),
+          (snap) => {
+            const val = snap.val() || {};
+            const merged = {};
+            Object.entries(val).forEach(([id, item]) => {
+              if (item && typeof item === "object") {
+                const resolvedPhoto = item.photoData || state.punches[id]?.photoData || "";
+                merged[id] = {
+                  id,
+                  dateStr: item.dateStr || "",
+                  timeStr: item.timeStr || "",
+                  type: item.type || "ENTRADA",
+                  note: item.note || "",
+                  photoData: resolvedPhoto,
+                  timestamp: item.timestamp || Date.now(),
+                  updatedAt: item.updatedAt || Date.now(),
+                  synced: 1
+                };
+                upsertPunchInSqlite(merged[id], 1);
+              }
+            });
+            getUnsyncedPunchesFromSqlite().forEach((unsyncedItem) => {
+              if (!merged[unsyncedItem.id]) {
+                merged[unsyncedItem.id] = { ...unsyncedItem, synced: 0 };
+              }
+            });
+            state.punches = merged;
+            renderTodaySummary();
+            prefillOverrideForDate(document.getElementById("manualDateInput")?.value || "");
+          },
+          (err) => {
+            state.dbConnected = false;
+            state.offlineMode = true;
+            state.lastDiagnostic = `Erro /punches (${err?.message || err}). Usando SQLite.`;
+            updateConnectionUI();
+          }
+        );
+
+        state.unsubSchedule = onValue(
+          ref(db, "scheduleDays"),
+          (snap) => {
+            const val = snap.val() || {};
+            const mergedSchedule = buildDefaultScheduleMap();
+            Object.entries(val).forEach(([dateKey, item]) => {
+              if (item && typeof item === "object") {
+                const dKey = item.dateStr || dateKey;
+                const defaultNoticeDate = addDaysToIsoDate(dKey, -1);
+                mergedSchedule[dKey] = {
+                  dateStr: dKey,
+                  status: item.status || "TRABALHO",
+                  noticeDateStr: item.noticeDateStr || defaultNoticeDate,
+                  noticeTime: item.noticeTime || "22:10",
+                  updatedAt: item.updatedAt || Date.now(),
+                  synced: 1
+                };
+                upsertScheduleInSqlite(mergedSchedule[dKey], 1);
+              }
+            });
+            getUnsyncedScheduleFromSqlite().forEach((unsyncedSched) => {
+              mergedSchedule[unsyncedSched.dateStr] = {
+                ...unsyncedSched,
+                noticeDateStr: unsyncedSched.noticeDateStr || addDaysToIsoDate(unsyncedSched.dateStr, -1),
+                noticeTime: unsyncedSched.noticeTime || "22:10",
+                synced: 0
+              };
+            });
+            state.scheduleDays = mergedSchedule;
+            renderSchedulePanel();
+            checkEveOffDayAlert(getSaoPauloNowParts());
+          },
+          () => {}
+        );
+      } catch (err) {
+        state.offlineMode = true;
+        state.lastDiagnostic = `Falha ao escutar Firebase: ${err?.message || err}`;
+        updateConnectionUI();
+      }
+    }
+
+    function initInputs() {
+      const { dateStr } = getSaoPauloNowParts();
+      const dEl = document.getElementById("manualDateInput");
+      if (dEl && !dEl.value) {
+        dEl.value = dateStr;
+      }
+      const schedEl = document.getElementById("scheduleDateInput");
+      if (schedEl && !schedEl.value) {
+        schedEl.value = dateStr;
+      }
+      renderSchedulePanel();
+      prefillOverrideForDate(dEl?.value || dateStr);
+    }
+
+    function bindStageUpload(type) {
+      const btn = document.getElementById(`btnUpload_${type}`);
+      const input = document.getElementById(`photoFile_${type}`);
+      btn?.addEventListener("click", () => input?.click());
+      input?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          state.stagePhotos[type] = await compressImageFileToDataUrl(file, 640, 0.65);
+          renderStagePhotosStrip();
+          showToast(`FOTO DE ${PUNCH_LABELS[type]?.label || type} ANEXADA`, "info");
+        } catch (err) {
+          showToast(err?.message || "ERRO AO CARREGAR FOTO", "error");
+        } finally {
+          e.target.value = "";
+        }
+      });
+    }
+
+    function bindEvents() {
+      document.addEventListener("pointerdown", unlockAudioContext, { once: true });
+
+      document.querySelectorAll("[data-theme-swatch]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyLayoutTheme(btn.getAttribute("data-theme-swatch"));
+        });
+      });
+
+      document.getElementById("cardOpacitySlider")?.addEventListener("input", (e) => {
+        applyCardOpacity(e.target.value);
+      });
+
+      document.getElementById("btnDismissOffAlert")?.addEventListener("click", () => {
+        if (state.activeOffDayAlertDate) {
+          markOffAlertDismissed(state.activeOffDayAlertDate);
+          state.activeOffDayAlertDate = null;
+        }
+        document.getElementById("offDayAlertBanner")?.classList.add("hidden");
+      });
+
+      document.getElementById("btnReplayOffAlertSound")?.addEventListener("click", () => {
+        playOffDayAlertSound();
+      });
+
+      document.getElementById("btnTestOffDayAlert")?.addEventListener("click", () => {
+        const { dateStr: today } = getSaoPauloNowParts();
+        const nextOff = Object.values(state.scheduleDays)
+          .filter((d) => d && d.status === "FOLGA" && d.dateStr >= today)
+          .sort((a, b) => a.dateStr.localeCompare(b.dateStr))[0];
+        const sampleDate = nextOff?.dateStr || addDaysToIsoDate(today, 1);
+        triggerOffDayBanner(sampleDate, true);
+      });
+
+      document.getElementById("scheduleDateInput")?.addEventListener("change", () => {
+        renderSchedulePanel();
+      });
+
+      document.getElementById("btnToggleOffDay")?.addEventListener("click", async () => {
+        const { dateStr: today } = getSaoPauloNowParts();
+        const dateStr = document.getElementById("scheduleDateInput")?.value || today;
+        await toggleOffDay(dateStr);
+      });
+
+      document.getElementById("btnToggleTodayOff")?.addEventListener("click", async () => {
+        const { dateStr: today } = getSaoPauloNowParts();
+        const schedEl = document.getElementById("scheduleDateInput");
+        if (schedEl) schedEl.value = today;
+        await toggleOffDay(today);
+      });
+
+      document.getElementById("offDaysList")?.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-remove-off-date]");
+        if (!btn) return;
+        const dateStr = btn.getAttribute("data-remove-off-date");
+        if (dateStr && isOffDay(dateStr)) {
+          await toggleOffDay(dateStr);
+        }
+      });
+
+      document.getElementById("manualDateInput")?.addEventListener("change", (e) => {
+        prefillOverrideForDate(e.target.value || "");
+      });
+
+      document.getElementById("btnClearDateRecord")?.addEventListener("click", async () => {
+        const dateStr = document.getElementById("manualDateInput")?.value || "";
+        await clearDateRecords(dateStr);
+      });
+
+      PUNCH_ORDER.forEach(bindStageUpload);
+
+      document.getElementById("stagePhotosStrip")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-clear-stage]");
+        if (!btn) return;
+        const type = btn.getAttribute("data-clear-stage");
+        if (type && Object.prototype.hasOwnProperty.call(state.stagePhotos, type)) {
+          state.stagePhotos[type] = "";
+          renderStagePhotosStrip();
+          showToast(`FOTO DE ${PUNCH_LABELS[type]?.label || type} REMOVIDA`, "info");
+        }
+      });
+
+      document.getElementById("btnTestCameraOnly")?.addEventListener("click", () => {
+        const { dateStr, timeStr } = getSaoPauloNowParts();
+        showToast("ABRINDO CÂMERA (MODO TESTE)...", "info");
+        openCameraModalSync(null, { dateStr, timeStr, type: "TESTE" }, true);
+      });
+
+      document.getElementById("btnSkipCamera")?.addEventListener("click", closeCameraModal);
+      document.getElementById("btnCapturePhoto")?.addEventListener("click", captureFrameFromVideo);
+
+      document.getElementById("btnFallbackFileCamera")?.addEventListener("click", () => {
+        document.getElementById("cameraFallbackInput")?.click();
+      });
+
+      document.getElementById("cameraFallbackInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (file) handleFileCameraChange(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btnRetakePhoto")?.addEventListener("click", () => {
+        if (state.isCameraTestMode) {
+          const { dateStr, timeStr } = getSaoPauloNowParts();
+          openCameraModalSync(null, { dateStr, timeStr, type: "TESTE" }, true);
+          return;
+        }
+        if (!state.activeCameraPunchId || !state.punches[state.activeCameraPunchId]) return;
+        openCameraModalSync(state.activeCameraPunchId, state.punches[state.activeCameraPunchId], false);
+      });
+
+      document.getElementById("btnSavePhotoProof")?.addEventListener("click", saveCapturedPhotoProof);
+
+      document.getElementById("todayPunchesList")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-view-photo-id]");
+        if (!btn) return;
+        const p = state.punches[btn.getAttribute("data-view-photo-id")];
+        if (p) openPhotoViewer(p);
+      });
+
+      document.getElementById("btnCloseViewPhoto")?.addEventListener("click", () => {
+        const modal = document.getElementById("viewPhotoModal");
+        modal?.classList.add("hidden");
+        modal?.classList.remove("flex");
+      });
+
+      document.getElementById("viewPhotoModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "viewPhotoModal") {
+          e.currentTarget.classList.add("hidden");
+          e.currentTarget.classList.remove("flex");
+        }
+      });
+
+      document.getElementById("btnCancelDuplicate")?.addEventListener("click", hideDuplicateWarning);
+
+      document.getElementById("btnConfirmDuplicate")?.addEventListener("click", async () => {
+        const pending = state.pendingDuplicatePayload;
+        if (!pending) return;
+        await registerPunch({ ...pending, skipSequenceCheck: true });
+      });
+
+      document.getElementById("btnRetrySync")?.addEventListener("click", async () => {
+        showToast("SINCRONIZANDO SQLITE -> FIREBASE...", "info");
+        startListeners();
+        await syncSqliteQueueToFirebase();
+      });
+
+      window.addEventListener("online", async () => {
+        state.offlineMode = false;
+        updateConnectionUI();
+        startListeners();
+        await syncSqliteQueueToFirebase();
+      });
+
+      window.addEventListener("offline", () => {
+        state.offlineMode = true;
+        state.dbConnected = false;
+        state.lastDiagnostic = "Sem internet. Novas batidas vão para o SQLite local.";
+        updateConnectionUI();
+      });
+
+      document.getElementById("btnSmartPunch")?.addEventListener("click", async () => {
+        const { dateStr, timeStr } = getSaoPauloNowParts();
+        const dayPunches = Object.values(state.punches).filter((p) => p.dateStr === dateStr);
+        await registerPunch({ dateStr, timeStr, type: getNextPunchType(dayPunches), openCameraAfter: true, skipSequenceCheck: false });
+      });
+
+      document.querySelectorAll(".punch-type-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const { dateStr, timeStr } = getSaoPauloNowParts();
+          await registerPunch({ dateStr, timeStr, type: btn.getAttribute("data-punch-type"), openCameraAfter: true, skipSequenceCheck: false });
+        });
+      });
+
+      document.getElementById("manualPunchForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const dateStr = document.getElementById("manualDateInput")?.value || "";
+        const entries = [
+          { type: "ENTRADA", timeStr: document.getElementById("manualEntradaInput")?.value || "", photoData: state.stagePhotos.ENTRADA || "" },
+          { type: "ALMOCO_SAIDA", timeStr: document.getElementById("manualAlmocoSaidaInput")?.value || "", photoData: state.stagePhotos.ALMOCO_SAIDA || "" },
+          { type: "ALMOCO_RETORNO", timeStr: document.getElementById("manualAlmocoRetornoInput")?.value || "", photoData: state.stagePhotos.ALMOCO_RETORNO || "" },
+          { type: "SAIDA", timeStr: document.getElementById("manualSaidaInput")?.value || "", photoData: state.stagePhotos.SAIDA || "" }
+        ];
+        await saveOverrideBatch({ dateStr, entries });
+      });
+    }
+
+    function startClock() {
+      const clockEl = document.getElementById("liveClockDisplay");
+      const dateEl = document.getElementById("liveDateDisplay");
+      let lastDay = "";
+      const tick = () => {
+        const p = getSaoPauloNowParts();
+        if (clockEl) clockEl.textContent = p.fullTimeStr;
+        if (dateEl) dateEl.textContent = p.humanDate;
+        if (p.dateStr !== lastDay) {
+          lastDay = p.dateStr;
+          renderSchedulePanel();
+          renderTodaySummary();
+        }
+        checkEveOffDayAlert(p);
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    setupPwaManifest();
+    initLayoutTheme();
+    initCardOpacity();
+    initInputs();
+    bindEvents();
+    startClock();
+    renderTodaySummary();
+    startListeners();
+    initSqlite();
+  </script>
+</body>
+</html>

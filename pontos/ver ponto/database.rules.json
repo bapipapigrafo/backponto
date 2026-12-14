@@ -1,0 +1,13 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "punches": {
+      ".read": true,
+      "$punchId": {
+        ".write": "newData.exists()",
+        ".validate": "newData.hasChildren(['dateStr', 'timeStr', 'type', 'timestamp']) && newData.child('dateStr').isString() && newData.child('dateStr').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.child('timeStr').isString() && newData.child('timeStr').val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/) && newData.child('type').isString() && (newData.child('type').val() === 'ENTRADA' || newData.child('type').val() === 'ALMOCO_SAIDA' || newData.child('type').val() === 'ALMOCO_RETORNO' || newData.child('type').val() === 'SAIDA') && newData.child('timestamp').isNumber()"
+      }
+    }
+  }
+}
