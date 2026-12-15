@@ -9,8 +9,11 @@
   <meta name="apple-mobile-web-app-title" content="Bater Ponto" />
   <title>PONTO // DANIEL LAUTERBACH</title>
   <link id="pwaManifestLink" rel="manifest" href="" />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <link rel="preconnect" href="https://www.gstatic.com" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js" defer></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -214,6 +217,14 @@
       box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);
       clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
     }
+    .cyber-modal-card {
+      background: rgba(6, 10, 24, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--theme-border);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
     .cyber-glass-sub {
       background: rgba(var(--theme-deep-r), var(--theme-deep-g), var(--theme-deep-b), calc(var(--card-alpha) * 0.65));
       backdrop-filter: blur(3px);
@@ -251,15 +262,15 @@
       height: 16px;
       border: 1px solid rgba(255, 255, 255, 0.35);
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.12s ease;
     }
-    .theme-swatch-btn:hover {
+    .theme-swatch-btn:hover,
+    .theme-swatch-btn.is-active {
       transform: scale(1.12);
     }
     .theme-swatch-btn.is-active {
       outline: 2px solid #ffffff;
       outline-offset: 1px;
-      transform: scale(1.12);
     }
     .neon-text-cyan {
       text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
@@ -410,9 +421,101 @@
 
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
+  <!-- Modal Admin // Senha SHA-256 + Troca Obrigatória no 1º Acesso -->
+  <div id="adminAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+    <div class="cyber-modal-card w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-cyan-400/25 pb-2.5">
+        <div>
+          <h3 id="adminModalTitle" class="text-xs sm:text-sm font-black uppercase tracking-widest text-pink-400">
+            // ADMIN_AUTH [SHA-256]
+          </h3>
+          <p id="adminModalSubtitle" class="text-[11px] text-cyan-200/70 mt-0.5">
+            ACESSO RESTRITO AO OVERRIDE_MANUAL
+          </p>
+        </div>
+        <button
+          id="btnCloseAdminModal"
+          type="button"
+          class="px-2.5 py-1 border border-cyan-400/40 text-cyan-200 text-xs font-bold uppercase cursor-pointer"
+        >
+          FECHAR
+        </button>
+      </div>
+
+      <!-- Etapa 1: Login com senha (padrão inicial: 000000) -->
+      <form id="adminLoginForm" class="space-y-3">
+        <div>
+          <label for="adminLoginPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-200/80 mb-1">
+            SENHA DE ADMIN
+          </label>
+          <input
+            id="adminLoginPasswordInput"
+            type="password"
+            autocomplete="current-password"
+            required
+            placeholder="••••••"
+            class="cyber-input w-full px-3 py-2.5 text-xs sm:text-sm tracking-widest"
+          />
+          <p id="adminDefaultHint" class="text-[10px] text-yellow-300/90 mt-1">
+            PRIMEIRO ACESSO: SENHA PADRÃO 000000 (SERÁ SUBSTITUÍDA APÓS ENTRAR)
+          </p>
+        </div>
+        <p id="adminAuthError" class="hidden text-xs font-bold text-pink-400"></p>
+        <button
+          type="submit"
+          class="cyber-btn-primary w-full py-3 px-4 text-xs font-black uppercase tracking-wider cursor-pointer"
+        >
+          AUTENTICAR // SHA-256
+        </button>
+      </form>
+
+      <!-- Etapa 2: Troca obrigatória após primeiro acesso com 000000 -->
+      <form id="adminChangePasswordForm" class="hidden space-y-3">
+        <div class="p-2.5 border border-yellow-400/50 bg-yellow-400/10 text-[11px] text-yellow-200 font-bold">
+          PRIMEIRO ACESSO DETECTADO: DEFINA SUA NOVA SENHA DEFINITIVA. A SENHA 000000 SERÁ APAGADA E NÃO FUNCIONARÁ MAIS.
+        </div>
+        <div>
+          <label for="adminNewPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-200/80 mb-1">
+            NOVA SENHA
+          </label>
+          <input
+            id="adminNewPasswordInput"
+            type="password"
+            autocomplete="new-password"
+            required
+            minlength="4"
+            placeholder="Mínimo 4 caracteres"
+            class="cyber-input w-full px-3 py-2 text-xs sm:text-sm"
+          />
+        </div>
+        <div>
+          <label for="adminConfirmPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-200/80 mb-1">
+            CONFIRMAR NOVA SENHA
+          </label>
+          <input
+            id="adminConfirmPasswordInput"
+            type="password"
+            autocomplete="new-password"
+            required
+            minlength="4"
+            placeholder="Repita a nova senha"
+            class="cyber-input w-full px-3 py-2 text-xs sm:text-sm"
+          />
+        </div>
+        <p id="adminChangeError" class="hidden text-xs font-bold text-pink-400"></p>
+        <button
+          type="submit"
+          class="w-full py-3 px-4 border border-emerald-400 bg-emerald-400/20 hover:bg-emerald-400/35 text-emerald-200 text-xs font-black uppercase tracking-wider cursor-pointer"
+        >
+          SALVAR NOVA SENHA E LIBERAR OVERRIDE
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal da Câmera para Fotografar o Display -->
   <div id="cameraModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
-    <div class="cyber-card w-full max-w-lg p-5 space-y-4">
+    <div class="cyber-modal-card w-full max-w-lg p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-cyan-400/20 pb-2.5">
         <div>
           <h3 id="cameraModalTitle" class="text-xs sm:text-sm font-black uppercase tracking-widest text-cyan-300">
@@ -478,7 +581,7 @@
 
   <!-- Modal Expandir Foto Comprovante -->
   <div id="viewPhotoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4">
-    <div class="cyber-card w-full max-w-2xl p-5 space-y-3">
+    <div class="cyber-modal-card w-full max-w-2xl p-5 space-y-3">
       <div class="flex items-center justify-between border-b border-cyan-400/20 pb-2">
         <h3 id="viewPhotoTitle" class="text-xs sm:text-sm font-black uppercase tracking-widest text-cyan-300">
           COMPROVANTE_DISPLAY
@@ -695,161 +798,196 @@
         </div>
       </div>
 
-      <div class="pt-4 border-t border-cyan-400/20">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-cyan-300">
-              // OVERRIDE_MANUAL [AJUSTE DO DIA E FOTOS INDIVIDUAIS]
+      <!-- Área ADMIN Protegida por Senha SHA-256 contendo o OVERRIDE_MANUAL -->
+      <div class="pt-4 border-t border-cyan-400/20 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-pink-400">
+              // ADMIN [OVERRIDE_MANUAL PROTEGIDO]
             </h2>
-            <span id="overrideScaleBadge" class="inline-flex items-center px-2 py-0.5 border border-emerald-400/50 bg-emerald-400/10 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
-              DIA DE TRABALHO
+            <span id="adminLockBadge" class="inline-flex items-center px-2 py-0.5 border border-pink-500/70 bg-pink-500/15 text-pink-300 text-[10px] font-bold uppercase tracking-wider">
+              🔒 BLOQUEADO
             </span>
           </div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-pink-400">
-            ⬆ UPLOAD INDIVIDUAL POR ESTÁGIO
-          </span>
-        </div>
 
-        <form id="manualPunchForm" class="space-y-3">
-          <!-- Inputs de arquivo individuais por estágio -->
-          <input id="photoFile_ENTRADA" type="file" accept="image/*" class="hidden" />
-          <input id="photoFile_ALMOCO_SAIDA" type="file" accept="image/*" class="hidden" />
-          <input id="photoFile_ALMOCO_RETORNO" type="file" accept="image/*" class="hidden" />
-          <input id="photoFile_SAIDA" type="file" accept="image/*" class="hidden" />
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-            <!-- DATA + LIMPAR REGISTRO DA DATA -->
-            <div class="sm:col-span-2 space-y-1.5">
-              <div>
-                <label for="manualDateInput" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-200/75 mb-1">
-                  DATA
-                </label>
-                <input
-                  id="manualDateInput"
-                  type="date"
-                  required
-                  class="cyber-input w-full px-2.5 py-2 text-xs"
-                />
-              </div>
-              <button
-                id="btnClearDateRecord"
-                type="button"
-                class="w-full px-2 py-1.5 border border-pink-500/70 bg-pink-500/15 hover:bg-pink-500/30 text-pink-200 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer"
-              >
-                🗑 LIMPAR REGISTRO
-              </button>
-            </div>
-
-            <!-- ENTRADA + UPLOAD INDIVIDUAL -->
-            <div class="sm:col-span-2">
-              <label for="manualEntradaInput" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
-                ENTRADA
-              </label>
-              <div class="flex items-center gap-1">
-                <input
-                  id="manualEntradaInput"
-                  type="time"
-                  class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
-                />
-                <button
-                  id="btnUpload_ENTRADA"
-                  type="button"
-                  title="Upload da foto de ENTRADA"
-                  class="shrink-0 w-9 h-9 flex items-center justify-center border border-emerald-400/60 bg-emerald-400/15 hover:bg-emerald-400/30 text-emerald-200 text-xs font-black transition cursor-pointer"
-                >
-                  ⬆
-                </button>
-              </div>
-            </div>
-
-            <!-- SAÍDA ALMOÇO + UPLOAD INDIVIDUAL -->
-            <div class="sm:col-span-2">
-              <label for="manualAlmocoSaidaInput" class="block text-[11px] font-bold uppercase tracking-wider text-yellow-300 mb-1">
-                SAÍDA ALM.
-              </label>
-              <div class="flex items-center gap-1">
-                <input
-                  id="manualAlmocoSaidaInput"
-                  type="time"
-                  class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
-                />
-                <button
-                  id="btnUpload_ALMOCO_SAIDA"
-                  type="button"
-                  title="Upload da foto de SAÍDA ALMOÇO"
-                  class="shrink-0 w-9 h-9 flex items-center justify-center border border-yellow-400/60 bg-yellow-400/15 hover:bg-yellow-400/30 text-yellow-200 text-xs font-black transition cursor-pointer"
-                >
-                  ⬆
-                </button>
-              </div>
-            </div>
-
-            <!-- RETORNO ALMOÇO + UPLOAD INDIVIDUAL -->
-            <div class="sm:col-span-3">
-              <label for="manualAlmocoRetornoInput" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
-                RETORNO
-              </label>
-              <div class="flex items-center gap-1">
-                <input
-                  id="manualAlmocoRetornoInput"
-                  type="time"
-                  class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
-                />
-                <button
-                  id="btnUpload_ALMOCO_RETORNO"
-                  type="button"
-                  title="Upload da foto de RETORNO ALMOÇO"
-                  class="shrink-0 w-9 h-9 flex items-center justify-center border border-cyan-400/60 bg-cyan-400/15 hover:bg-cyan-400/30 text-cyan-200 text-xs font-black transition cursor-pointer"
-                >
-                  ⬆
-                </button>
-              </div>
-            </div>
-
-            <!-- FIM TURNO / SAÍDA + UPLOAD INDIVIDUAL -->
-            <div class="sm:col-span-3">
-              <label for="manualSaidaInput" class="block text-[11px] font-bold uppercase tracking-wider text-pink-300 mb-1">
-                FIM TURNO
-              </label>
-              <div class="flex items-center gap-1">
-                <input
-                  id="manualSaidaInput"
-                  type="time"
-                  class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
-                />
-                <button
-                  id="btnUpload_SAIDA"
-                  type="button"
-                  title="Upload da foto de FIM TURNO / SAÍDA"
-                  class="shrink-0 w-9 h-9 flex items-center justify-center border border-pink-500/60 bg-pink-500/15 hover:bg-pink-500/30 text-pink-200 text-xs font-black transition cursor-pointer"
-                >
-                  ⬆
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Miniaturas individuais por estágio -->
-          <div id="stagePhotosStrip" class="flex flex-wrap items-center gap-2"></div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <a
-              href="https://verponto.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-xs font-bold uppercase tracking-wider text-pink-400 hover:text-pink-300 underline"
-            >
-              ABRIR MONITOR DO RH &gt;&gt;
-            </a>
-
+          <div class="flex items-center gap-2">
             <button
-              type="submit"
-              class="px-5 py-2.5 border border-cyan-400 bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+              id="btnOpenAdminGate"
+              type="button"
+              class="px-3 py-1.5 border border-pink-500/70 bg-pink-500/15 hover:bg-pink-500/25 text-pink-200 text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
             >
-              GRAVAR_BATIDA
+              🔑 ACESSAR ADMIN
+            </button>
+            <button
+              id="btnLockAdminGate"
+              type="button"
+              class="hidden px-3 py-1.5 border border-cyan-400/60 bg-cyan-400/10 hover:bg-cyan-400/20 text-cyan-200 text-[11px] font-bold uppercase tracking-wider transition cursor-pointer"
+            >
+              🔒 BLOQUEAR ADMIN
             </button>
           </div>
-        </form>
+        </div>
+
+        <div id="adminOverrideLockedNotice" class="cyber-glass-sub p-3.5 text-xs text-cyan-200/70">
+          ACESSO RESTRITO: CLIQUE EM <strong>ACESSAR ADMIN</strong> E INFORME A SENHA PARA EXIBIR E OPERAR O OVERRIDE_MANUAL.
+        </div>
+
+        <div id="adminOverridePanel" class="hidden cyber-glass-sub p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-xs sm:text-sm font-bold uppercase tracking-widest text-cyan-300">
+                // OVERRIDE_MANUAL [AJUSTE DO DIA E FOTOS INDIVIDUAIS]
+              </h3>
+              <span id="overrideScaleBadge" class="inline-flex items-center px-2 py-0.5 border border-emerald-400/50 bg-emerald-400/10 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
+                DIA DE TRABALHO
+              </span>
+            </div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-pink-400">
+              ⬆ UPLOAD INDIVIDUAL POR ESTÁGIO
+            </span>
+          </div>
+
+          <form id="manualPunchForm" class="space-y-3">
+            <!-- Inputs de arquivo individuais por estágio -->
+            <input id="photoFile_ENTRADA" type="file" accept="image/*" class="hidden" />
+            <input id="photoFile_ALMOCO_SAIDA" type="file" accept="image/*" class="hidden" />
+            <input id="photoFile_ALMOCO_RETORNO" type="file" accept="image/*" class="hidden" />
+            <input id="photoFile_SAIDA" type="file" accept="image/*" class="hidden" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+              <!-- DATA + LIMPAR REGISTRO DA DATA -->
+              <div class="sm:col-span-2 space-y-1.5">
+                <div>
+                  <label for="manualDateInput" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-200/75 mb-1">
+                    DATA
+                  </label>
+                  <input
+                    id="manualDateInput"
+                    type="date"
+                    required
+                    class="cyber-input w-full px-2.5 py-2 text-xs"
+                  />
+                </div>
+                <button
+                  id="btnClearDateRecord"
+                  type="button"
+                  class="w-full px-2 py-1.5 border border-pink-500/70 bg-pink-500/15 hover:bg-pink-500/30 text-pink-200 text-[10px] font-bold uppercase tracking-wider transition cursor-pointer"
+                >
+                  🗑 LIMPAR REGISTRO
+                </button>
+              </div>
+
+              <!-- ENTRADA + UPLOAD INDIVIDUAL -->
+              <div class="sm:col-span-2">
+                <label for="manualEntradaInput" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
+                  ENTRADA
+                </label>
+                <div class="flex items-center gap-1">
+                  <input
+                    id="manualEntradaInput"
+                    type="time"
+                    class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
+                  />
+                  <button
+                    id="btnUpload_ENTRADA"
+                    type="button"
+                    title="Upload da foto de ENTRADA"
+                    class="shrink-0 w-9 h-9 flex items-center justify-center border border-emerald-400/60 bg-emerald-400/15 hover:bg-emerald-400/30 text-emerald-200 text-xs font-black transition cursor-pointer"
+                  >
+                    ⬆
+                  </button>
+                </div>
+              </div>
+
+              <!-- SAÍDA ALMOÇO + UPLOAD INDIVIDUAL -->
+              <div class="sm:col-span-2">
+                <label for="manualAlmocoSaidaInput" class="block text-[11px] font-bold uppercase tracking-wider text-yellow-300 mb-1">
+                  SAÍDA ALM.
+                </label>
+                <div class="flex items-center gap-1">
+                  <input
+                    id="manualAlmocoSaidaInput"
+                    type="time"
+                    class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
+                  />
+                  <button
+                    id="btnUpload_ALMOCO_SAIDA"
+                    type="button"
+                    title="Upload da foto de SAÍDA ALMOÇO"
+                    class="shrink-0 w-9 h-9 flex items-center justify-center border border-yellow-400/60 bg-yellow-400/15 hover:bg-yellow-400/30 text-yellow-200 text-xs font-black transition cursor-pointer"
+                  >
+                    ⬆
+                  </button>
+                </div>
+              </div>
+
+              <!-- RETORNO ALMOÇO + UPLOAD INDIVIDUAL -->
+              <div class="sm:col-span-3">
+                <label for="manualAlmocoRetornoInput" class="block text-[11px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
+                  RETORNO
+                </label>
+                <div class="flex items-center gap-1">
+                  <input
+                    id="manualAlmocoRetornoInput"
+                    type="time"
+                    class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
+                  />
+                  <button
+                    id="btnUpload_ALMOCO_RETORNO"
+                    type="button"
+                    title="Upload da foto de RETORNO ALMOÇO"
+                    class="shrink-0 w-9 h-9 flex items-center justify-center border border-cyan-400/60 bg-cyan-400/15 hover:bg-cyan-400/30 text-cyan-200 text-xs font-black transition cursor-pointer"
+                  >
+                    ⬆
+                  </button>
+                </div>
+              </div>
+
+              <!-- FIM TURNO / SAÍDA + UPLOAD INDIVIDUAL -->
+              <div class="sm:col-span-3">
+                <label for="manualSaidaInput" class="block text-[11px] font-bold uppercase tracking-wider text-pink-300 mb-1">
+                  FIM TURNO
+                </label>
+                <div class="flex items-center gap-1">
+                  <input
+                    id="manualSaidaInput"
+                    type="time"
+                    class="cyber-input w-full min-w-0 px-2 py-2 text-xs"
+                  />
+                  <button
+                    id="btnUpload_SAIDA"
+                    type="button"
+                    title="Upload da foto de FIM TURNO / SAÍDA"
+                    class="shrink-0 w-9 h-9 flex items-center justify-center border border-pink-500/60 bg-pink-500/15 hover:bg-pink-500/30 text-pink-200 text-xs font-black transition cursor-pointer"
+                  >
+                    ⬆
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Miniaturas individuais por estágio -->
+            <div id="stagePhotosStrip" class="flex flex-wrap items-center gap-2"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <a
+                href="https://verponto.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-bold uppercase tracking-wider text-pink-400 hover:text-pink-300 underline"
+              >
+                ABRIR MONITOR DO RH &gt;&gt;
+              </a>
+
+              <button
+                type="submit"
+                class="px-5 py-2.5 border border-cyan-400 bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+              >
+                GRAVAR_BATIDA
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
@@ -860,7 +998,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const DATABASE_URL = "https://pontoe-f6648-default-rtdb.firebaseio.com";
     const TIMEZONE = "America/Sao_Paulo";
@@ -868,8 +1006,9 @@
     const DISMISSED_ALERTS_KEY = "pontodigital_dismissed_offday_alerts";
     const CARD_OPACITY_KEY = "pontodigital_card_opacity_pct";
     const THEME_KEY = "pontodigital_layout_theme";
+    const INITIAL_ADMIN_PASSWORD = "000000";
     const VALID_THEMES = ["blue", "green", "yellow", "white"];
-    const ALERT_TRIGGER_MINUTES = 22 * 60 + 10; // 22:10 na véspera
+    const ALERT_TRIGGER_MINUTES = 22 * 60 + 10;
     const PUNCH_ORDER = ["ENTRADA", "ALMOCO_SAIDA", "ALMOCO_RETORNO", "SAIDA"];
     const PUNCH_LABELS = {
       ENTRADA: { label: "ENTRADA", cls: "border-emerald-400/60 bg-emerald-400/15 text-emerald-300" },
@@ -877,6 +1016,19 @@
       ALMOCO_RETORNO: { label: "RETORNO", cls: "border-cyan-400/60 bg-cyan-400/15 text-cyan-300" },
       SAIDA: { label: "SAÍDA", cls: "border-pink-500/70 bg-pink-500/15 text-pink-300" }
     };
+
+    const FMT_DATE = new Intl.DateTimeFormat("en-CA", {
+      timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
+    });
+    const FMT_TIME = new Intl.DateTimeFormat("en-GB", {
+      timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+    });
+    const FMT_HUMAN = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: TIMEZONE, weekday: "long", day: "2-digit", month: "long", year: "numeric"
+    });
+    const FMT_WEEKDAY = new Intl.DateTimeFormat("pt-BR", {
+      timeZone: TIMEZONE, weekday: "short"
+    });
 
     const PRESET_OFF_DAYS = [
       "2026-12-14",
@@ -887,9 +1039,20 @@
       "2026-12-31"
     ];
 
+    function addDaysToIsoDate(dateStr, daysToAdd) {
+      if (!dateStr || dateStr.length !== 10) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + daysToAdd, 12, 0, 0));
+      const yy = dt.getUTCFullYear();
+      const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getUTCDate()).padStart(2, "0");
+      return `${yy}-${mm}-${dd}`;
+    }
+
     function buildDefaultScheduleMap() {
       const map = {};
-      PRESET_OFF_DAYS.forEach((offDateStr) => {
+      for (let i = 0; i < PRESET_OFF_DAYS.length; i++) {
+        const offDateStr = PRESET_OFF_DAYS[i];
         map[offDateStr] = {
           dateStr: offDateStr,
           status: "FOLGA",
@@ -898,14 +1061,22 @@
           updatedAt: 0,
           synced: 0
         };
-      });
+      }
       return map;
     }
 
     const state = {
       punches: {},
       scheduleDays: buildDefaultScheduleMap(),
+      adminAuth: {
+        initialized: false,
+        passwordHash: "",
+        salt: "",
+        updatedAt: 0
+      },
+      adminUnlocked: false,
       sqliteDb: null,
+      persistTimer: null,
       syncing: false,
       pendingDuplicatePayload: null,
       activeOffDayAlertDate: null,
@@ -926,22 +1097,182 @@
       lastDiagnostic: "Aguardando conexão com pontoe-f6648-default-rtdb.",
       unsubPunches: null,
       unsubSchedule: null,
+      unsubAdminAuth: null,
       unsubProbe: null
     };
 
+    async function sha256Hex(plainText) {
+      const encoded = new TextEncoder().encode(String(plainText ?? ""));
+      const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);
+      const bytes = new Uint8Array(hashBuffer);
+      let hex = "";
+      for (let i = 0; i < bytes.length; i++) {
+        hex += bytes[i].toString(16).padStart(2, "0");
+      }
+      return hex;
+    }
+
+    function generateSaltHex() {
+      const arr = new Uint8Array(16);
+      crypto.getRandomValues(arr);
+      let hex = "";
+      for (let i = 0; i < arr.length; i++) {
+        hex += arr[i].toString(16).padStart(2, "0");
+      }
+      return hex;
+    }
+
+    function renderAdminGateUI() {
+      const panel = document.getElementById("adminOverridePanel");
+      const lockedNotice = document.getElementById("adminOverrideLockedNotice");
+      const badge = document.getElementById("adminLockBadge");
+      const openBtn = document.getElementById("btnOpenAdminGate");
+      const lockBtn = document.getElementById("btnLockAdminGate");
+      const defaultHint = document.getElementById("adminDefaultHint");
+
+      if (defaultHint) {
+        if (state.adminAuth.initialized && state.adminAuth.passwordHash) {
+          defaultHint.textContent = "SENHA DEFINITIVA ATIVA NO FIREBASE (SENHA INICIAL 000000 REMOVIDA).";
+          defaultHint.className = "text-[10px] text-cyan-200/65 mt-1";
+        } else {
+          defaultHint.textContent = "PRIMEIRO ACESSO: SENHA PADRÃO 000000 (SERÁ SUBSTITUÍDA APÓS ENTRAR).";
+          defaultHint.className = "text-[10px] text-yellow-300/90 mt-1";
+        }
+      }
+
+      if (state.adminUnlocked) {
+        panel?.classList.remove("hidden");
+        lockedNotice?.classList.add("hidden");
+        openBtn?.classList.add("hidden");
+        lockBtn?.classList.remove("hidden");
+        if (badge) {
+          badge.textContent = "🔓 LIBERADO";
+          badge.className = "inline-flex items-center px-2 py-0.5 border border-emerald-400/60 bg-emerald-400/15 text-emerald-300 text-[10px] font-bold uppercase tracking-wider";
+        }
+      } else {
+        panel?.classList.add("hidden");
+        lockedNotice?.classList.remove("hidden");
+        openBtn?.classList.remove("hidden");
+        lockBtn?.classList.add("hidden");
+        if (badge) {
+          badge.textContent = "🔒 BLOQUEADO";
+          badge.className = "inline-flex items-center px-2 py-0.5 border border-pink-500/70 bg-pink-500/15 text-pink-300 text-[10px] font-bold uppercase tracking-wider";
+        }
+      }
+    }
+
+    function openAdminAuthModal(forceChangePassword = false) {
+      const modal = document.getElementById("adminAuthModal");
+      const loginForm = document.getElementById("adminLoginForm");
+      const changeForm = document.getElementById("adminChangePasswordForm");
+      const loginInput = document.getElementById("adminLoginPasswordInput");
+      const newInput = document.getElementById("adminNewPasswordInput");
+      const confirmInput = document.getElementById("adminConfirmPasswordInput");
+      const errLogin = document.getElementById("adminAuthError");
+      const errChange = document.getElementById("adminChangeError");
+
+      if (errLogin) { errLogin.textContent = ""; errLogin.classList.add("hidden"); }
+      if (errChange) { errChange.textContent = ""; errChange.classList.add("hidden"); }
+      if (loginInput) loginInput.value = "";
+      if (newInput) newInput.value = "";
+      if (confirmInput) confirmInput.value = "";
+
+      if (forceChangePassword) {
+        loginForm?.classList.add("hidden");
+        changeForm?.classList.remove("hidden");
+        newInput?.focus();
+      } else {
+        loginForm?.classList.remove("hidden");
+        changeForm?.classList.add("hidden");
+        loginInput?.focus();
+      }
+
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function closeAdminAuthModal() {
+      const modal = document.getElementById("adminAuthModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    async function verifyAdminPassword(typedPassword) {
+      const hasCustom = Boolean(state.adminAuth.initialized && state.adminAuth.passwordHash);
+      if (!hasCustom) {
+        return { valid: typedPassword === INITIAL_ADMIN_PASSWORD, isFirstAccess: true };
+      }
+
+      if (state.adminAuth.salt) {
+        const computed = await sha256Hex(`${state.adminAuth.salt}:${typedPassword}`);
+        return { valid: computed === state.adminAuth.passwordHash, isFirstAccess: false };
+      }
+
+      const legacyHash = await sha256Hex(typedPassword);
+      return { valid: legacyHash === state.adminAuth.passwordHash, isFirstAccess: false };
+    }
+
+    async function saveNewAdminPasswordHash(newPassword) {
+      const trimmed = String(newPassword ?? "").trim();
+      if (trimmed.length < 4) {
+        return { ok: false, error: "A nova senha deve ter pelo menos 4 caracteres." };
+      }
+      if (trimmed === INITIAL_ADMIN_PASSWORD) {
+        return { ok: false, error: "A nova senha não pode ser 000000." };
+      }
+
+      const salt = generateSaltHex();
+      const passwordHash = await sha256Hex(`${salt}:${trimmed}`);
+      const payload = {
+        initialized: true,
+        passwordHash,
+        salt,
+        updatedAt: Date.now()
+      };
+
+      state.adminAuth = payload;
+      state.adminUnlocked = true;
+      renderAdminGateUI();
+
+      if (db && navigator.onLine) {
+        try {
+          await set(ref(db, "adminAuth"), payload);
+          state.offlineMode = false;
+          state.dbConnected = true;
+          updateConnectionUI();
+        } catch (err) {
+          state.offlineMode = true;
+          state.dbConnected = false;
+          state.lastDiagnostic = `Falha ao salvar senha no Firebase (${err?.message || err}).`;
+          updateConnectionUI();
+          return { ok: false, error: "Não foi possível salvar a senha no Firebase. Verifique a conexão." };
+        }
+      } else {
+        state.offlineMode = true;
+        state.lastDiagnostic = "Sem internet para salvar nova senha de admin no Firebase.";
+        updateConnectionUI();
+        return { ok: false, error: "Conecte-se à internet para gravar a nova senha no Firebase." };
+      }
+
+      return { ok: true };
+    }
+
     function applyLayoutTheme(themeName) {
       const chosen = VALID_THEMES.includes(themeName) ? themeName : "blue";
-      VALID_THEMES.forEach((t) => document.body.classList.remove(`theme-${t}`));
+      for (let i = 0; i < VALID_THEMES.length; i++) {
+        document.body.classList.remove(`theme-${VALID_THEMES[i]}`);
+      }
       document.body.classList.add(`theme-${chosen}`);
 
       document.querySelectorAll("[data-theme-swatch]").forEach((btn) => {
-        const isCurrent = btn.getAttribute("data-theme-swatch") === chosen;
-        btn.classList.toggle("is-active", isCurrent);
+        btn.classList.toggle("is-active", btn.getAttribute("data-theme-swatch") === chosen);
       });
 
-      try {
-        localStorage.setItem(THEME_KEY, chosen);
-      } catch {}
+      try { localStorage.setItem(THEME_KEY, chosen); } catch {}
     }
 
     function initLayoutTheme() {
@@ -965,9 +1296,7 @@
       if (slider && String(slider.value) !== String(clamped)) slider.value = String(clamped);
       if (label) label.textContent = `${clamped}%`;
 
-      try {
-        localStorage.setItem(CARD_OPACITY_KEY, String(clamped));
-      } catch {}
+      try { localStorage.setItem(CARD_OPACITY_KEY, String(clamped)); } catch {}
     }
 
     function initCardOpacity() {
@@ -989,13 +1318,13 @@
         info: "border-cyan-400 bg-[#071324]/90 text-cyan-200"
       };
       const el = document.createElement("div");
-      el.className = `px-4 py-3 border text-xs font-bold uppercase tracking-wider shadow-lg transition-all duration-300 ${map[type] || map.info}`;
+      el.className = `px-4 py-3 border text-xs font-bold uppercase tracking-wider shadow-lg transition-opacity duration-200 ${map[type] || map.info}`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = "0";
-        setTimeout(() => el.remove(), 300);
-      }, 3400);
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
     }
 
     function unlockAudioContext() {
@@ -1018,21 +1347,19 @@
         const now = ctx.currentTime;
         const notes = [659.25, 880, 1046.5, 1318.51];
 
-        notes.forEach((freq, idx) => {
+        for (let idx = 0; idx < notes.length; idx++) {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-
+          osc.frequency.setValueAtTime(notes[idx], now + idx * 0.14);
           gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
           gain.gain.exponentialRampToValueAtTime(0.24, now + idx * 0.14 + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.32);
-
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(now + idx * 0.14);
           osc.stop(now + idx * 0.14 + 0.34);
-        });
+        }
       } catch {}
     }
 
@@ -1053,16 +1380,6 @@
         set.add(targetDateStr);
         localStorage.setItem(DISMISSED_ALERTS_KEY, JSON.stringify(Array.from(set)));
       } catch {}
-    }
-
-    function addDaysToIsoDate(dateStr, daysToAdd) {
-      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return "";
-      const [y, m, d] = dateStr.split("-").map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d + daysToAdd, 12, 0, 0));
-      const yy = dt.getUTCFullYear();
-      const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
-      const dd = String(dt.getUTCDate()).padStart(2, "0");
-      return `${yy}-${mm}-${dd}`;
     }
 
     function getNoticeDateForOffDay(offDateStr) {
@@ -1104,18 +1421,21 @@
       if (currentMinutes === null || currentMinutes < ALERT_TRIGGER_MINUTES) return;
 
       const dismissed = getDismissedOffAlerts();
-      const dueOffDay = Object.values(state.scheduleDays)
-        .filter((d) => d && d.status === "FOLGA" && d.dateStr)
-        .map((d) => ({
-          offDateStr: d.dateStr,
-          noticeDateStr: getNoticeDateForOffDay(d.dateStr)
-        }))
-        .find((item) => item.noticeDateStr === nowParts.dateStr && !dismissed.includes(item.offDateStr));
+      const entries = Object.values(state.scheduleDays);
+      let dueOffDayStr = "";
+      for (let i = 0; i < entries.length; i++) {
+        const d = entries[i];
+        if (d && d.status === "FOLGA" && d.dateStr && !dismissed.includes(d.dateStr)) {
+          if (getNoticeDateForOffDay(d.dateStr) === nowParts.dateStr) {
+            dueOffDayStr = d.dateStr;
+            break;
+          }
+        }
+      }
 
-      if (!dueOffDay) return;
-
-      if (state.activeOffDayAlertDate !== dueOffDay.offDateStr) {
-        triggerOffDayBanner(dueOffDay.offDateStr, false);
+      if (!dueOffDayStr) return;
+      if (state.activeOffDayAlertDate !== dueOffDayStr) {
+        triggerOffDayBanner(dueOffDayStr, false);
       }
     }
 
@@ -1134,54 +1454,42 @@
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
         document.getElementById("pwaManifestLink")?.setAttribute("href", URL.createObjectURL(blob));
-      } catch (err) {
-        console.warn("Manifest ignorado:", err);
-      }
+      } catch {}
     }
 
     function getSaoPauloNowParts(dateObj = new Date()) {
-      const dateStr = new Intl.DateTimeFormat("en-CA", {
-        timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit"
-      }).format(dateObj);
-      const fullTimeStr = new Intl.DateTimeFormat("en-GB", {
-        timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-      }).format(dateObj);
-      const humanRaw = new Intl.DateTimeFormat("pt-BR", {
-        timeZone: TIMEZONE, weekday: "long", day: "2-digit", month: "long", year: "numeric"
-      }).format(dateObj);
-      const [hh, mm] = fullTimeStr.split(":");
+      const dateStr = FMT_DATE.format(dateObj);
+      const fullTimeStr = FMT_TIME.format(dateObj);
+      const humanDate = FMT_HUMAN.format(dateObj).toUpperCase();
       return {
         dateStr,
-        timeStr: `${hh}:${mm}`,
+        timeStr: fullTimeStr.slice(0, 5),
         fullTimeStr,
-        humanDate: humanRaw.toUpperCase()
+        humanDate
       };
     }
 
     function formatDateBR(dStr) {
-      if (!dStr || !/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return dStr || "--";
-      const [y, m, d] = dStr.split("-");
-      return `${d}/${m}/${y}`;
+      if (!dStr || dStr.length !== 10) return dStr || "--";
+      return `${dStr.slice(8, 10)}/${dStr.slice(5, 7)}/${dStr.slice(0, 4)}`;
     }
 
     function formatWeekdayShort(dStr) {
-      if (!dStr || !/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return "";
-      const [y, m, d] = dStr.split("-").map(Number);
-      const utcDate = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-      return new Intl.DateTimeFormat("pt-BR", { timeZone: TIMEZONE, weekday: "short" })
-        .format(utcDate)
-        .replace(".", "")
-        .toUpperCase();
+      if (!dStr || dStr.length !== 10) return "";
+      const y = Number(dStr.slice(0, 4));
+      const m = Number(dStr.slice(5, 7));
+      const d = Number(dStr.slice(8, 10));
+      return FMT_WEEKDAY.format(new Date(Date.UTC(y, m - 1, d, 12, 0, 0))).replace(".", "").toUpperCase();
     }
 
     function isOffDay(dateStr) {
-      if (!dateStr) return false;
-      return state.scheduleDays[dateStr]?.status === "FOLGA";
+      return Boolean(dateStr) && state.scheduleDays[dateStr]?.status === "FOLGA";
     }
 
     function timeToMinutes(t) {
-      if (!t || !/^\d{2}:\d{2}$/.test(t)) return null;
-      const [h, m] = t.split(":").map(Number);
+      if (!t || t.length !== 5 || t[2] !== ":") return null;
+      const h = Number(t.slice(0, 2));
+      const m = Number(t.slice(3, 5));
       return Number.isNaN(h) || Number.isNaN(m) ? null : h * 60 + m;
     }
 
@@ -1195,9 +1503,12 @@
     }
 
     function bytesToBase64(bytes) {
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
+      const CHUNK = 0x8000;
+      const parts = [];
+      for (let i = 0; i < bytes.length; i += CHUNK) {
+        parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK)));
+      }
+      return btoa(parts.join(""));
     }
 
     function base64ToBytes(b64) {
@@ -1207,36 +1518,47 @@
       return bytes;
     }
 
-    function persistSqliteToStorage() {
+    function flushSqliteToStorageNow() {
       if (!state.sqliteDb) return;
       try {
         localStorage.setItem(SQLITE_STORAGE_KEY, bytesToBase64(state.sqliteDb.export()));
-      } catch (err) {
-        console.warn("Falha ao persistir SQLite:", err);
-      }
+      } catch {}
+    }
+
+    function persistSqliteToStorage() {
+      if (!state.sqliteDb) return;
+      clearTimeout(state.persistTimer);
+      state.persistTimer = setTimeout(flushSqliteToStorageNow, 400);
     }
 
     function updatePendingSyncBadge() {
       const badge = document.getElementById("pendingSyncBadge");
       if (!badge) return;
-      const unsynced = getUnsyncedPunchesFromSqlite();
-      if (unsynced.length > 0) {
-        badge.textContent = `${unsynced.length} NO SQLITE`;
+      const unsyncedCount = getUnsyncedPunchesCount();
+      if (unsyncedCount > 0) {
+        badge.textContent = `${unsyncedCount} NO SQLITE`;
         badge.classList.remove("hidden");
       } else {
         badge.classList.add("hidden");
       }
     }
 
+    function getUnsyncedPunchesCount() {
+      if (state.sqliteDb) {
+        try {
+          const res = state.sqliteDb.exec("SELECT COUNT(*) FROM punches_local WHERE synced = 0");
+          if (res.length && res[0].values.length) return Number(res[0].values[0][0] || 0);
+        } catch {}
+      }
+      return Object.values(state.punches).filter((p) => p.synced === 0).length;
+    }
+
     function ensurePhotoColumnInSqlite() {
       if (!state.sqliteDb) return;
       try {
         const info = state.sqliteDb.exec("PRAGMA table_info(punches_local)");
-        if (info.length) {
-          const cols = info[0].values.map((r) => r[1]);
-          if (!cols.includes("photoData")) {
-            state.sqliteDb.run("ALTER TABLE punches_local ADD COLUMN photoData TEXT DEFAULT ''");
-          }
+        if (info.length && !info[0].values.some((r) => r[1] === "photoData")) {
+          state.sqliteDb.run("ALTER TABLE punches_local ADD COLUMN photoData TEXT DEFAULT ''");
         }
       } catch {}
     }
@@ -1257,19 +1579,21 @@
         const info = state.sqliteDb.exec("PRAGMA table_info(schedule_local)");
         if (info.length) {
           const cols = info[0].values.map((r) => r[1]);
-          if (!cols.includes("noticeDateStr")) {
-            state.sqliteDb.run("ALTER TABLE schedule_local ADD COLUMN noticeDateStr TEXT DEFAULT ''");
-          }
-          if (!cols.includes("noticeTime")) {
-            state.sqliteDb.run("ALTER TABLE schedule_local ADD COLUMN noticeTime TEXT DEFAULT '22:10'");
-          }
+          if (!cols.includes("noticeDateStr")) state.sqliteDb.run("ALTER TABLE schedule_local ADD COLUMN noticeDateStr TEXT DEFAULT ''");
+          if (!cols.includes("noticeTime")) state.sqliteDb.run("ALTER TABLE schedule_local ADD COLUMN noticeTime TEXT DEFAULT '22:10'");
         }
       } catch {}
     }
 
     async function initSqlite() {
       try {
+        let attempts = 0;
+        while (typeof window.initSqlJs !== "function" && attempts < 30) {
+          await new Promise((r) => setTimeout(r, 80));
+          attempts++;
+        }
         if (typeof window.initSqlJs !== "function") return;
+
         const SQL = await window.initSqlJs({
           locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
         });
@@ -1300,10 +1624,10 @@
         `);
         ensurePhotoColumnInSqlite();
         ensureScheduleTableInSqlite();
-        persistSqliteToStorage();
         loadLocalSqlitePunches();
         loadLocalSqliteSchedule();
-        PRESET_OFF_DAYS.forEach((offDateStr) => {
+        for (let i = 0; i < PRESET_OFF_DAYS.length; i++) {
+          const offDateStr = PRESET_OFF_DAYS[i];
           if (!state.scheduleDays[offDateStr]) {
             state.scheduleDays[offDateStr] = {
               dateStr: offDateStr,
@@ -1321,15 +1645,15 @@
               state.scheduleDays[offDateStr].noticeTime = "22:10";
             }
           }
-        });
+        }
+        persistSqliteToStorage();
         updatePendingSyncBadge();
         renderSchedulePanel();
         renderTodaySummary();
         prefillOverrideForDate(document.getElementById("manualDateInput")?.value || "");
         checkEveOffDayAlert(getSaoPauloNowParts());
-      } catch (err) {
-        console.warn("SQLite falhou, usando fallback:", err);
-      }
+        if (state.dbConnected && navigator.onLine) syncSqliteQueueToFirebase();
+      } catch {}
     }
 
     function upsertPunchInSqlite(punch, synced = 0) {
@@ -1354,9 +1678,7 @@
         stmt.free();
         persistSqliteToStorage();
         updatePendingSyncBadge();
-      } catch (err) {
-        console.warn("Erro ao salvar no SQLite:", err);
-      }
+      } catch {}
     }
 
     function upsertScheduleInSqlite(entry, synced = 0) {
@@ -1378,9 +1700,7 @@
         ]);
         stmt.free();
         persistSqliteToStorage();
-      } catch (err) {
-        console.warn("Erro ao salvar escala no SQLite:", err);
-      }
+      } catch {}
     }
 
     function markScheduleSyncedInSqlite(dateStr) {
@@ -1402,7 +1722,7 @@
         const [cols, values] = [res[0].columns, res[0].values];
         return values.map((row) => {
           const obj = {};
-          cols.forEach((c, idx) => { obj[c] = row[idx]; });
+          for (let i = 0; i < cols.length; i++) obj[cols[i]] = row[i];
           return obj;
         });
       } catch {
@@ -1417,13 +1737,11 @@
         const res = state.sqliteDb.exec("SELECT dateStr, status, noticeDateStr, noticeTime, updatedAt, synced FROM schedule_local");
         if (!res.length) return;
         const [cols, values] = [res[0].columns, res[0].values];
-        values.forEach((row) => {
+        for (let r = 0; r < values.length; r++) {
           const obj = {};
-          cols.forEach((c, idx) => { obj[c] = row[idx]; });
-          if (obj.dateStr) {
-            state.scheduleDays[obj.dateStr] = obj;
-          }
-        });
+          for (let c = 0; c < cols.length; c++) obj[cols[c]] = values[r][c];
+          if (obj.dateStr) state.scheduleDays[obj.dateStr] = obj;
+        }
       } catch {}
     }
 
@@ -1435,9 +1753,7 @@
         stmt.free();
         persistSqliteToStorage();
         updatePendingSyncBadge();
-      } catch (err) {
-        console.warn("Erro ao remover data no SQLite:", err);
-      }
+      } catch {}
     }
 
     function markPunchSyncedInSqlite(id) {
@@ -1448,9 +1764,7 @@
         stmt.free();
         persistSqliteToStorage();
         updatePendingSyncBadge();
-      } catch (err) {
-        console.warn("Erro ao marcar sincronizado no SQLite:", err);
-      }
+      } catch {}
     }
 
     function getUnsyncedPunchesFromSqlite() {
@@ -1461,7 +1775,7 @@
         const [cols, values] = [res[0].columns, res[0].values];
         return values.map((row) => {
           const obj = {};
-          cols.forEach((c, idx) => { obj[c] = row[idx]; });
+          for (let i = 0; i < cols.length; i++) obj[cols[i]] = row[i];
           return obj;
         });
       } catch {
@@ -1475,11 +1789,11 @@
         const res = state.sqliteDb.exec("SELECT id, dateStr, timeStr, type, note, photoData, timestamp, updatedAt, synced FROM punches_local");
         if (!res.length) return;
         const [cols, values] = [res[0].columns, res[0].values];
-        values.forEach((row) => {
+        for (let r = 0; r < values.length; r++) {
           const obj = {};
-          cols.forEach((c, idx) => { obj[c] = row[idx]; });
+          for (let c = 0; c < cols.length; c++) obj[cols[c]] = values[r][c];
           if (!state.punches[obj.id]) state.punches[obj.id] = obj;
-        });
+        }
       } catch {}
     }
 
@@ -1528,8 +1842,10 @@
       state.syncing = true;
       let sentCount = 0;
       try {
-        for (const item of pending) {
-          await set(ref(db, `punches/${item.id}`), {
+        const batchUpdates = {};
+        for (let i = 0; i < pending.length; i++) {
+          const item = pending[i];
+          batchUpdates[`punches/${item.id}`] = {
             dateStr: item.dateStr,
             timeStr: item.timeStr,
             type: item.type,
@@ -1539,21 +1855,32 @@
             timestamp: item.timestamp,
             updatedAt: item.updatedAt,
             syncedFromSqlite: true
-          });
-          markPunchSyncedInSqlite(item.id);
-          sentCount += 1;
+          };
         }
-        for (const sched of pendingSchedule) {
-          await set(ref(db, `scheduleDays/${sched.dateStr}`), {
+        for (let i = 0; i < pendingSchedule.length; i++) {
+          const sched = pendingSchedule[i];
+          batchUpdates[`scheduleDays/${sched.dateStr}`] = {
             dateStr: sched.dateStr,
             status: sched.status || "TRABALHO",
             noticeDateStr: sched.noticeDateStr || "",
             noticeTime: sched.noticeTime || "22:10",
             updatedAt: sched.updatedAt || Date.now()
-          });
-          markScheduleSyncedInSqlite(sched.dateStr);
-          sentCount += 1;
+          };
         }
+
+        await update(ref(db), batchUpdates);
+
+        for (let i = 0; i < pending.length; i++) {
+          markPunchSyncedInSqlite(pending[i].id);
+          if (state.punches[pending[i].id]) state.punches[pending[i].id].synced = 1;
+          sentCount++;
+        }
+        for (let i = 0; i < pendingSchedule.length; i++) {
+          markScheduleSyncedInSqlite(pendingSchedule[i].dateStr);
+          if (state.scheduleDays[pendingSchedule[i].dateStr]) state.scheduleDays[pendingSchedule[i].dateStr].synced = 1;
+          sentCount++;
+        }
+
         state.offlineMode = false;
         state.dbConnected = true;
         updateConnectionUI();
@@ -1601,9 +1928,7 @@
         .sort((a, b) => a.dateStr.localeCompare(b.dateStr));
 
       const countEl = document.getElementById("offDaysCountLabel");
-      if (countEl) {
-        countEl.textContent = `${offDates.length} FOLGA(S)`;
-      }
+      if (countEl) countEl.textContent = `${offDates.length} FOLGA(S)`;
 
       const listEl = document.getElementById("offDaysList");
       if (!listEl) return;
@@ -1621,7 +1946,7 @@
         .join("");
     }
 
-    async function toggleOffDay(dateStr) {
+    function toggleOffDay(dateStr) {
       if (!dateStr) {
         showToast("SELECIONE UMA DATA NA ESCALA", "warning");
         return;
@@ -1639,37 +1964,38 @@
       const entry = { dateStr, status: nextStatus, noticeDateStr, noticeTime, updatedAt };
 
       state.scheduleDays[dateStr] = { ...entry, synced: 0 };
-      upsertScheduleInSqlite(entry, 0);
       renderSchedulePanel();
       checkEveOffDayAlert(getSaoPauloNowParts());
+      upsertScheduleInSqlite(entry, 0);
 
       if (db && navigator.onLine) {
-        try {
-          await set(ref(db, `scheduleDays/${dateStr}`), entry);
-          markScheduleSyncedInSqlite(dateStr);
-          state.scheduleDays[dateStr].synced = 1;
-          state.offlineMode = false;
-          state.dbConnected = true;
-          updateConnectionUI();
-          showToast(
-            currentlyOff
-              ? `${formatDateBR(dateStr)} DEFINIDO COMO TRABALHO`
-              : `${formatDateBR(dateStr)} MARCADO COMO FOLGA (AVISO VÉSPERA 22:10)`,
-            "success"
-          );
-          return;
-        } catch (err) {
-          state.offlineMode = true;
-          state.dbConnected = false;
-          state.lastDiagnostic = `Falha ao salvar escala (${err?.message || err}). Mantido no SQLite.`;
-          updateConnectionUI();
-        }
-      } else {
-        state.offlineMode = true;
-        state.lastDiagnostic = "Sem internet. Escala salva no SQLite local.";
-        updateConnectionUI();
+        set(ref(db, `scheduleDays/${dateStr}`), entry)
+          .then(() => {
+            markScheduleSyncedInSqlite(dateStr);
+            if (state.scheduleDays[dateStr]) state.scheduleDays[dateStr].synced = 1;
+            state.offlineMode = false;
+            state.dbConnected = true;
+            updateConnectionUI();
+          })
+          .catch((err) => {
+            state.offlineMode = true;
+            state.dbConnected = false;
+            state.lastDiagnostic = `Falha ao salvar escala (${err?.message || err}). Mantido no SQLite.`;
+            updateConnectionUI();
+          });
+
+        showToast(
+          currentlyOff
+            ? `${formatDateBR(dateStr)} DEFINIDO COMO TRABALHO`
+            : `${formatDateBR(dateStr)} MARCADO COMO FOLGA (AVISO VÉSPERA 22:10)`,
+          "success"
+        );
+        return;
       }
 
+      state.offlineMode = true;
+      state.lastDiagnostic = "Sem internet. Escala salva no SQLite local.";
+      updateConnectionUI();
       showToast(
         currentlyOff
           ? `${formatDateBR(dateStr)} -> TRABALHO (SQLITE)`
@@ -1678,7 +2004,21 @@
       );
     }
 
-    function compressImageFileToDataUrl(file, maxW = 640, quality = 0.65) {
+    async function compressImageFileToDataUrl(file, maxW = 640, quality = 0.65) {
+      if (typeof createImageBitmap === "function") {
+        try {
+          const bitmap = await createImageBitmap(file);
+          const canvas = document.getElementById("cameraCanvas") || document.createElement("canvas");
+          const scale = Math.min(1, maxW / (bitmap.width || maxW));
+          canvas.width = Math.round((bitmap.width || maxW) * scale);
+          canvas.height = Math.round((bitmap.height || 480) * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          bitmap.close?.();
+          return canvas.toDataURL("image/jpeg", quality);
+        } catch {}
+      }
+
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Falha ao ler o arquivo de imagem."));
@@ -1686,11 +2026,7 @@
           const img = new Image();
           img.onerror = () => reject(new Error("Arquivo de imagem inválido."));
           img.onload = () => {
-            const canvas = document.getElementById("cameraCanvas");
-            if (!canvas) {
-              resolve(String(reader.result || ""));
-              return;
-            }
+            const canvas = document.getElementById("cameraCanvas") || document.createElement("canvas");
             const scale = Math.min(1, maxW / (img.width || maxW));
             canvas.width = Math.round((img.width || maxW) * scale);
             canvas.height = Math.round((img.height || 480) * scale);
@@ -1719,30 +2055,21 @@
     }
 
     function prefillOverrideForDate(dateStr) {
-      const byType = {
-        ENTRADA: "",
-        ALMOCO_SAIDA: "",
-        ALMOCO_RETORNO: "",
-        SAIDA: ""
-      };
-      const photosByType = {
-        ENTRADA: "",
-        ALMOCO_SAIDA: "",
-        ALMOCO_RETORNO: "",
-        SAIDA: ""
-      };
+      const byType = { ENTRADA: "", ALMOCO_SAIDA: "", ALMOCO_RETORNO: "", SAIDA: "" };
+      const photosByType = { ENTRADA: "", ALMOCO_SAIDA: "", ALMOCO_RETORNO: "", SAIDA: "" };
 
       if (dateStr) {
         const dayItems = Object.values(state.punches)
           .filter((p) => p.dateStr === dateStr)
           .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 
-        dayItems.forEach((p) => {
+        for (let i = 0; i < dayItems.length; i++) {
+          const p = dayItems[i];
           if (Object.prototype.hasOwnProperty.call(byType, p.type)) {
             if (p.timeStr) byType[p.type] = p.timeStr;
             if (p.photoData) photosByType[p.type] = p.photoData;
           }
-        });
+        }
       }
 
       const entEl = document.getElementById("manualEntradaInput");
@@ -1760,7 +2087,13 @@
       applyScaleBadge(document.getElementById("overrideScaleBadge"), isOffDay(dateStr));
     }
 
-    async function clearDateRecords(dateStr) {
+    function clearDateRecords(dateStr) {
+      if (!state.adminUnlocked) {
+        showToast("ACESSO ADMIN NECESSÁRIO PARA EXCLUIR", "warning");
+        openAdminAuthModal(false);
+        return;
+      }
+
       if (!dateStr) {
         showToast("SELECIONE UMA DATA NO OVERRIDE", "warning");
         return;
@@ -1770,19 +2103,15 @@
         .filter((p) => p.dateStr === dateStr)
         .map((p) => p.id);
 
-      const hadSqliteRows = (() => {
-        if (!state.sqliteDb) return false;
+      let hadSqliteRows = false;
+      if (state.sqliteDb) {
         try {
           const stmt = state.sqliteDb.prepare("SELECT COUNT(*) AS cnt FROM punches_local WHERE dateStr = ?");
           stmt.bind([dateStr]);
-          let cnt = 0;
-          if (stmt.step()) cnt = Number(stmt.getAsObject()?.cnt || 0);
+          if (stmt.step()) hadSqliteRows = Number(stmt.getAsObject()?.cnt || 0) > 0;
           stmt.free();
-          return cnt > 0;
-        } catch {
-          return false;
-        }
-      })();
+        } catch {}
+      }
 
       if (matchingIds.length === 0 && !hadSqliteRows) {
         prefillOverrideForDate(dateStr);
@@ -1790,27 +2119,32 @@
         return;
       }
 
-      matchingIds.forEach((id) => {
-        delete state.punches[id];
-      });
-      deleteDatePunchesFromSqlite(dateStr);
+      for (let i = 0; i < matchingIds.length; i++) {
+        delete state.punches[matchingIds[i]];
+      }
       prefillOverrideForDate(dateStr);
       renderTodaySummary();
+      deleteDatePunchesFromSqlite(dateStr);
 
       if (db && navigator.onLine && matchingIds.length > 0) {
-        try {
-          await Promise.all(matchingIds.map((id) => remove(ref(db, `punches/${id}`))));
-          state.offlineMode = false;
-          state.dbConnected = true;
-          updateConnectionUI();
-          showToast(`REGISTROS DE ${formatDateBR(dateStr)} REMOVIDOS`, "success");
-          return;
-        } catch (err) {
-          state.offlineMode = true;
-          state.dbConnected = false;
-          state.lastDiagnostic = `Falha ao remover no Firebase (${err?.message || err}). Removido localmente.`;
-          updateConnectionUI();
+        const removals = {};
+        for (let i = 0; i < matchingIds.length; i++) {
+          removals[`punches/${matchingIds[i]}`] = null;
         }
+        update(ref(db), removals)
+          .then(() => {
+            state.offlineMode = false;
+            state.dbConnected = true;
+            updateConnectionUI();
+          })
+          .catch((err) => {
+            state.offlineMode = true;
+            state.dbConnected = false;
+            state.lastDiagnostic = `Falha ao remover no Firebase (${err?.message || err}). Removido localmente.`;
+            updateConnectionUI();
+          });
+        showToast(`REGISTROS DE ${formatDateBR(dateStr)} REMOVIDOS`, "success");
+        return;
       }
 
       showToast(`REGISTROS DE ${formatDateBR(dateStr)} LIMPOS LOCALMENTE`, "warning");
@@ -1818,9 +2152,10 @@
 
     function stopCameraStream() {
       if (state.cameraStream) {
-        try {
-          state.cameraStream.getTracks().forEach((track) => track.stop());
-        } catch {}
+        const tracks = state.cameraStream.getTracks();
+        for (let i = 0; i < tracks.length; i++) {
+          try { tracks[i].stop(); } catch {}
+        }
         state.cameraStream = null;
       }
       const video = document.getElementById("cameraVideo");
@@ -1875,7 +2210,11 @@
       stopCameraStream();
       navigator.mediaDevices
         .getUserMedia({
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          },
           audio: false
         })
         .then((stream) => {
@@ -1953,7 +2292,7 @@
       }
     }
 
-    async function saveCapturedPhotoProof() {
+    function saveCapturedPhotoProof() {
       if (state.isCameraTestMode) {
         showToast("TESTE DE CÂMERA CONCLUÍDO (NADA FOI GRAVADO)", "info");
         closeCameraModal();
@@ -1974,19 +2313,19 @@
         updatedAt
       };
       state.punches[punchId] = updated;
-      upsertPunchInSqlite(updated, updated.synced === 1 ? 1 : 0);
       renderTodaySummary();
+      closeCameraModal();
+      showToast("MINIATURA E COMPROVANTE SALVOS", "success");
+
+      upsertPunchInSqlite(updated, updated.synced === 1 ? 1 : 0);
 
       if (db && navigator.onLine) {
-        try {
-          await set(ref(db, `punches/${punchId}/hasPhoto`), true);
-          await set(ref(db, `punches/${punchId}/photoData`), photoData);
-          await set(ref(db, `punches/${punchId}/updatedAt`), updatedAt);
-        } catch {}
+        update(ref(db, `punches/${punchId}`), {
+          hasPhoto: true,
+          photoData,
+          updatedAt
+        }).catch(() => {});
       }
-
-      showToast("MINIATURA E COMPROVANTE SALVOS", "success");
-      closeCameraModal();
     }
 
     function openPhotoViewer(punch) {
@@ -2009,7 +2348,9 @@
       if (dayPunches.length === 2) return "ALMOCO_RETORNO";
       if (dayPunches.length === 3) return "SAIDA";
       const used = new Set(dayPunches.map((p) => p.type));
-      for (const t of PUNCH_ORDER) if (!used.has(t)) return t;
+      for (let i = 0; i < PUNCH_ORDER.length; i++) {
+        if (!used.has(PUNCH_ORDER[i])) return PUNCH_ORDER[i];
+      }
       return dayPunches.length % 2 === 0 ? "ENTRADA" : "SAIDA";
     }
 
@@ -2091,57 +2432,7 @@
       applyScaleBadge(document.getElementById("todayScaleBadge"), isOffDay(today));
     }
 
-    async function writeSingleRecord({ dateStr, timeStr, type, note = "", photoData = "", baseTs = Date.now(), indexOffset = 0 }) {
-      const nowTs = baseTs + indexOffset;
-      const existing = Object.values(state.punches)
-        .filter((p) => p.dateStr === dateStr && p.type === type)
-        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))[0];
-
-      const id = existing ? existing.id : `p_${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
-      const resolvedPhoto = photoData || existing?.photoData || "";
-      const record = {
-        dateStr,
-        timeStr,
-        type,
-        note: note || existing?.note || "",
-        photoData: resolvedPhoto,
-        timestamp: existing?.timestamp || nowTs,
-        updatedAt: nowTs
-      };
-
-      upsertPunchInSqlite({ id, ...record }, 0);
-      state.punches[id] = { id, ...record, synced: 0 };
-
-      if (db && navigator.onLine) {
-        try {
-          await set(ref(db, `punches/${id}`), {
-            dateStr: record.dateStr,
-            timeStr: record.timeStr,
-            type: record.type,
-            note: record.note,
-            hasPhoto: Boolean(record.photoData),
-            photoData: record.photoData || "",
-            timestamp: record.timestamp,
-            updatedAt: record.updatedAt
-          });
-          markPunchSyncedInSqlite(id);
-          if (state.punches[id]) state.punches[id].synced = 1;
-          state.offlineMode = false;
-          state.dbConnected = true;
-        } catch (err) {
-          state.offlineMode = true;
-          state.dbConnected = false;
-          state.lastDiagnostic = `Firebase indisponível (${err?.message || err}). Mantido no SQLite.`;
-        }
-      } else {
-        state.offlineMode = true;
-        state.lastDiagnostic = "Sem internet. Salvo no SQLite local para sincronização automática.";
-      }
-
-      return { id, ...record };
-    }
-
-    async function registerPunch({ dateStr, timeStr, type, note = "", photoData = "", openCameraAfter = true, skipSequenceCheck = false }) {
+    function registerPunch({ dateStr, timeStr, type, note = "", photoData = "", openCameraAfter = true, skipSequenceCheck = false }) {
       if (!dateStr || !timeStr) {
         showToast("INFORME DATA E HORÁRIO VÁLIDOS", "error");
         return false;
@@ -2161,51 +2452,59 @@
       const id = `p_${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
       const record = { dateStr, timeStr, type, note: note.trim(), photoData: photoData || "", timestamp: nowTs, updatedAt: nowTs };
 
-      upsertPunchInSqlite({ id, ...record }, 0);
       state.punches[id] = { id, ...record, synced: 0 };
-      renderTodaySummary();
 
       if (openCameraAfter && !record.photoData) {
         openCameraModalSync(id, record, false);
       }
 
+      renderTodaySummary();
+      upsertPunchInSqlite({ id, ...record }, 0);
+
       if (db && navigator.onLine) {
-        try {
-          await set(ref(db, `punches/${id}`), {
-            dateStr: record.dateStr,
-            timeStr: record.timeStr,
-            type: record.type,
-            note: record.note,
-            hasPhoto: Boolean(record.photoData),
-            photoData: record.photoData || "",
-            timestamp: record.timestamp,
-            updatedAt: record.updatedAt
+        set(ref(db, `punches/${id}`), {
+          dateStr: record.dateStr,
+          timeStr: record.timeStr,
+          type: record.type,
+          note: record.note,
+          hasPhoto: Boolean(record.photoData),
+          photoData: record.photoData || "",
+          timestamp: record.timestamp,
+          updatedAt: record.updatedAt
+        })
+          .then(() => {
+            markPunchSyncedInSqlite(id);
+            if (state.punches[id]) state.punches[id].synced = 1;
+            state.offlineMode = false;
+            state.dbConnected = true;
+            updateConnectionUI();
+            renderTodaySummary();
+          })
+          .catch((err) => {
+            state.offlineMode = true;
+            state.dbConnected = false;
+            state.lastDiagnostic = `Firebase indisponível (${err?.message || err}). Mantido no SQLite.`;
+            updateConnectionUI();
           });
-          markPunchSyncedInSqlite(id);
-          if (state.punches[id]) state.punches[id].synced = 1;
-          state.offlineMode = false;
-          state.dbConnected = true;
-          updateConnectionUI();
-          renderTodaySummary();
-          showToast(`${PUNCH_LABELS[type]?.label || type} [${timeStr}] REGISTRADO`, "success");
-          return true;
-        } catch (err) {
-          state.offlineMode = true;
-          state.dbConnected = false;
-          state.lastDiagnostic = `Firebase indisponível (${err?.message || err}). Mantido no SQLite.`;
-          updateConnectionUI();
-        }
-      } else {
-        state.offlineMode = true;
-        state.lastDiagnostic = "Sem internet. Salvo no SQLite local para sincronização automática.";
-        updateConnectionUI();
+
+        showToast(`${PUNCH_LABELS[type]?.label || type} [${timeStr}] REGISTRADO`, "success");
+        return true;
       }
 
+      state.offlineMode = true;
+      state.lastDiagnostic = "Sem internet. Salvo no SQLite local para sincronização automática.";
+      updateConnectionUI();
       showToast(`${PUNCH_LABELS[type]?.label || type} [${timeStr}] SALVO NO SQLITE`, "warning");
       return true;
     }
 
-    async function saveOverrideBatch({ dateStr, entries }) {
+    function saveOverrideBatch({ dateStr, entries }) {
+      if (!state.adminUnlocked) {
+        showToast("ACESSO ADMIN NECESSÁRIO PARA GRAVAR OVERRIDE", "warning");
+        openAdminAuthModal(false);
+        return false;
+      }
+
       if (!dateStr) {
         showToast("INFORME A DATA DO OVERRIDE", "error");
         return false;
@@ -2218,34 +2517,81 @@
       }
 
       const baseTs = Date.now();
+      const batchUpdates = {};
+      const savedIds = [];
+
       for (let i = 0; i < filled.length; i++) {
         const item = filled[i];
-        await writeSingleRecord({
+        const nowTs = baseTs + i;
+        const existing = Object.values(state.punches)
+          .filter((p) => p.dateStr === dateStr && p.type === item.type)
+          .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))[0];
+
+        const id = existing ? existing.id : `p_${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
+        const resolvedPhoto = item.photoData || existing?.photoData || "";
+        const record = {
           dateStr,
           timeStr: item.timeStr,
           type: item.type,
-          note: "Override manual",
-          photoData: item.photoData || "",
-          baseTs,
-          indexOffset: i
-        });
+          note: existing?.note || "Override manual",
+          photoData: resolvedPhoto,
+          timestamp: existing?.timestamp || nowTs,
+          updatedAt: nowTs
+        };
+
+        state.punches[id] = { id, ...record, synced: 0 };
+        upsertPunchInSqlite({ id, ...record }, 0);
+        savedIds.push(id);
+
+        batchUpdates[`punches/${id}`] = {
+          dateStr: record.dateStr,
+          timeStr: record.timeStr,
+          type: record.type,
+          note: record.note,
+          hasPhoto: Boolean(record.photoData),
+          photoData: record.photoData || "",
+          timestamp: record.timestamp,
+          updatedAt: record.updatedAt
+        };
       }
 
-      updateConnectionUI();
       renderTodaySummary();
       prefillOverrideForDate(dateStr);
 
-      if (state.offlineMode || !state.dbConnected) {
-        showToast(`OVERRIDE (${filled.length} BATIDA(S)) SALVO NO SQLITE`, "warning");
-      } else {
+      if (db && navigator.onLine) {
+        update(ref(db), batchUpdates)
+          .then(() => {
+            for (let i = 0; i < savedIds.length; i++) {
+              markPunchSyncedInSqlite(savedIds[i]);
+              if (state.punches[savedIds[i]]) state.punches[savedIds[i]].synced = 1;
+            }
+            state.offlineMode = false;
+            state.dbConnected = true;
+            updateConnectionUI();
+            renderTodaySummary();
+          })
+          .catch((err) => {
+            state.offlineMode = true;
+            state.dbConnected = false;
+            state.lastDiagnostic = `Firebase indisponível (${err?.message || err}). Mantido no SQLite.`;
+            updateConnectionUI();
+          });
+
         showToast(`OVERRIDE (${filled.length} BATIDA(S)) GRAVADO`, "success");
+        return true;
       }
+
+      state.offlineMode = true;
+      state.lastDiagnostic = "Sem internet. Salvo no SQLite local para sincronização automática.";
+      updateConnectionUI();
+      showToast(`OVERRIDE (${filled.length} BATIDA(S)) SALVO NO SQLITE`, "warning");
       return true;
     }
 
     function startListeners() {
       if (typeof state.unsubPunches === "function") state.unsubPunches();
       if (typeof state.unsubSchedule === "function") state.unsubSchedule();
+      if (typeof state.unsubAdminAuth === "function") state.unsubAdminAuth();
       if (typeof state.unsubProbe === "function") state.unsubProbe();
 
       if (!db || !navigator.onLine) {
@@ -2254,17 +2600,19 @@
         updateConnectionUI();
         renderSchedulePanel();
         renderTodaySummary();
+        renderAdminGateUI();
         return;
       }
 
       try {
         state.unsubProbe = onValue(
-          ref(db, "/"),
-          () => {
-            state.dbConnected = true;
-            state.offlineMode = false;
+          ref(db, ".info/connected"),
+          (snap) => {
+            const connected = Boolean(snap.val());
+            state.dbConnected = connected;
+            state.offlineMode = !connected;
             updateConnectionUI();
-            syncSqliteQueueToFirebase();
+            if (connected) syncSqliteQueueToFirebase();
           },
           (err) => {
             state.dbConnected = false;
@@ -2274,12 +2622,38 @@
           }
         );
 
+        state.unsubAdminAuth = onValue(
+          ref(db, "adminAuth"),
+          (snap) => {
+            const val = snap.val();
+            if (val && typeof val === "object" && val.initialized && val.passwordHash) {
+              state.adminAuth = {
+                initialized: true,
+                passwordHash: String(val.passwordHash),
+                salt: String(val.salt || ""),
+                updatedAt: Number(val.updatedAt || 0)
+              };
+            } else {
+              state.adminAuth = {
+                initialized: false,
+                passwordHash: "",
+                salt: "",
+                updatedAt: 0
+              };
+            }
+            renderAdminGateUI();
+          },
+          () => {}
+        );
+
         state.unsubPunches = onValue(
           ref(db, "punches"),
           (snap) => {
             const val = snap.val() || {};
             const merged = {};
-            Object.entries(val).forEach(([id, item]) => {
+            const entries = Object.entries(val);
+            for (let i = 0; i < entries.length; i++) {
+              const [id, item] = entries[i];
               if (item && typeof item === "object") {
                 const resolvedPhoto = item.photoData || state.punches[id]?.photoData || "";
                 merged[id] = {
@@ -2295,12 +2669,13 @@
                 };
                 upsertPunchInSqlite(merged[id], 1);
               }
-            });
-            getUnsyncedPunchesFromSqlite().forEach((unsyncedItem) => {
-              if (!merged[unsyncedItem.id]) {
-                merged[unsyncedItem.id] = { ...unsyncedItem, synced: 0 };
+            }
+            const unsynced = getUnsyncedPunchesFromSqlite();
+            for (let i = 0; i < unsynced.length; i++) {
+              if (!merged[unsynced[i].id]) {
+                merged[unsynced[i].id] = { ...unsynced[i], synced: 0 };
               }
-            });
+            }
             state.punches = merged;
             renderTodaySummary();
             prefillOverrideForDate(document.getElementById("manualDateInput")?.value || "");
@@ -2318,29 +2693,32 @@
           (snap) => {
             const val = snap.val() || {};
             const mergedSchedule = buildDefaultScheduleMap();
-            Object.entries(val).forEach(([dateKey, item]) => {
+            const entries = Object.entries(val);
+            for (let i = 0; i < entries.length; i++) {
+              const [dateKey, item] = entries[i];
               if (item && typeof item === "object") {
                 const dKey = item.dateStr || dateKey;
-                const defaultNoticeDate = addDaysToIsoDate(dKey, -1);
                 mergedSchedule[dKey] = {
                   dateStr: dKey,
                   status: item.status || "TRABALHO",
-                  noticeDateStr: item.noticeDateStr || defaultNoticeDate,
+                  noticeDateStr: item.noticeDateStr || addDaysToIsoDate(dKey, -1),
                   noticeTime: item.noticeTime || "22:10",
                   updatedAt: item.updatedAt || Date.now(),
                   synced: 1
                 };
                 upsertScheduleInSqlite(mergedSchedule[dKey], 1);
               }
-            });
-            getUnsyncedScheduleFromSqlite().forEach((unsyncedSched) => {
-              mergedSchedule[unsyncedSched.dateStr] = {
-                ...unsyncedSched,
-                noticeDateStr: unsyncedSched.noticeDateStr || addDaysToIsoDate(unsyncedSched.dateStr, -1),
-                noticeTime: unsyncedSched.noticeTime || "22:10",
+            }
+            const unsyncedScheds = getUnsyncedScheduleFromSqlite();
+            for (let i = 0; i < unsyncedScheds.length; i++) {
+              const s = unsyncedScheds[i];
+              mergedSchedule[s.dateStr] = {
+                ...s,
+                noticeDateStr: s.noticeDateStr || addDaysToIsoDate(s.dateStr, -1),
+                noticeTime: s.noticeTime || "22:10",
                 synced: 0
               };
-            });
+            }
             state.scheduleDays = mergedSchedule;
             renderSchedulePanel();
             checkEveOffDayAlert(getSaoPauloNowParts());
@@ -2357,13 +2735,9 @@
     function initInputs() {
       const { dateStr } = getSaoPauloNowParts();
       const dEl = document.getElementById("manualDateInput");
-      if (dEl && !dEl.value) {
-        dEl.value = dateStr;
-      }
+      if (dEl && !dEl.value) dEl.value = dateStr;
       const schedEl = document.getElementById("scheduleDateInput");
-      if (schedEl && !schedEl.value) {
-        schedEl.value = dateStr;
-      }
+      if (schedEl && !schedEl.value) schedEl.value = dateStr;
       renderSchedulePanel();
       prefillOverrideForDate(dEl?.value || dateStr);
     }
@@ -2371,7 +2745,14 @@
     function bindStageUpload(type) {
       const btn = document.getElementById(`btnUpload_${type}`);
       const input = document.getElementById(`photoFile_${type}`);
-      btn?.addEventListener("click", () => input?.click());
+      btn?.addEventListener("click", () => {
+        if (!state.adminUnlocked) {
+          showToast("ACESSO ADMIN NECESSÁRIO", "warning");
+          openAdminAuthModal(false);
+          return;
+        }
+        input?.click();
+      });
       input?.addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -2389,11 +2770,82 @@
 
     function bindEvents() {
       document.addEventListener("pointerdown", unlockAudioContext, { once: true });
+      window.addEventListener("pagehide", flushSqliteToStorageNow);
+
+      document.getElementById("btnOpenAdminGate")?.addEventListener("click", () => {
+        openAdminAuthModal(false);
+      });
+
+      document.getElementById("btnLockAdminGate")?.addEventListener("click", () => {
+        state.adminUnlocked = false;
+        renderAdminGateUI();
+        showToast("ADMIN BLOQUEADO", "info");
+      });
+
+      document.getElementById("btnCloseAdminModal")?.addEventListener("click", closeAdminAuthModal);
+
+      document.getElementById("adminAuthModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "adminAuthModal") closeAdminAuthModal();
+      });
+
+      document.getElementById("adminLoginForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("adminLoginPasswordInput");
+        const errEl = document.getElementById("adminAuthError");
+        const typed = String(input?.value ?? "");
+
+        const result = await verifyAdminPassword(typed);
+        if (!result.valid) {
+          if (errEl) {
+            errEl.textContent = "SENHA INCORRETA.";
+            errEl.classList.remove("hidden");
+          }
+          showToast("SENHA DE ADMIN INVÁLIDA", "error");
+          return;
+        }
+
+        if (result.isFirstAccess) {
+          openAdminAuthModal(true);
+          showToast("PRIMEIRO ACESSO: DEFINA SUA NOVA SENHA", "warning");
+          return;
+        }
+
+        state.adminUnlocked = true;
+        renderAdminGateUI();
+        closeAdminAuthModal();
+        showToast("ADMIN LIBERADO", "success");
+      });
+
+      document.getElementById("adminChangePasswordForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const newPass = document.getElementById("adminNewPasswordInput")?.value ?? "";
+        const confirmPass = document.getElementById("adminConfirmPasswordInput")?.value ?? "";
+        const errEl = document.getElementById("adminChangeError");
+
+        if (newPass !== confirmPass) {
+          if (errEl) {
+            errEl.textContent = "A CONFIRMAÇÃO NÃO CONFERE COM A NOVA SENHA.";
+            errEl.classList.remove("hidden");
+          }
+          return;
+        }
+
+        const saved = await saveNewAdminPasswordHash(newPass);
+        if (!saved.ok) {
+          if (errEl) {
+            errEl.textContent = saved.error;
+            errEl.classList.remove("hidden");
+          }
+          showToast(saved.error, "error");
+          return;
+        }
+
+        closeAdminAuthModal();
+        showToast("NOVA SENHA SALVA NO FIREBASE (000000 APAGADA)", "success");
+      });
 
       document.querySelectorAll("[data-theme-swatch]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          applyLayoutTheme(btn.getAttribute("data-theme-swatch"));
-        });
+        btn.addEventListener("click", () => applyLayoutTheme(btn.getAttribute("data-theme-swatch")));
       });
 
       document.getElementById("cardOpacitySlider")?.addEventListener("input", (e) => {
@@ -2408,57 +2860,52 @@
         document.getElementById("offDayAlertBanner")?.classList.add("hidden");
       });
 
-      document.getElementById("btnReplayOffAlertSound")?.addEventListener("click", () => {
-        playOffDayAlertSound();
-      });
+      document.getElementById("btnReplayOffAlertSound")?.addEventListener("click", playOffDayAlertSound);
 
       document.getElementById("btnTestOffDayAlert")?.addEventListener("click", () => {
         const { dateStr: today } = getSaoPauloNowParts();
         const nextOff = Object.values(state.scheduleDays)
           .filter((d) => d && d.status === "FOLGA" && d.dateStr >= today)
           .sort((a, b) => a.dateStr.localeCompare(b.dateStr))[0];
-        const sampleDate = nextOff?.dateStr || addDaysToIsoDate(today, 1);
-        triggerOffDayBanner(sampleDate, true);
+        triggerOffDayBanner(nextOff?.dateStr || addDaysToIsoDate(today, 1), true);
       });
 
-      document.getElementById("scheduleDateInput")?.addEventListener("change", () => {
-        renderSchedulePanel();
-      });
+      document.getElementById("scheduleDateInput")?.addEventListener("change", renderSchedulePanel);
 
-      document.getElementById("btnToggleOffDay")?.addEventListener("click", async () => {
+      document.getElementById("btnToggleOffDay")?.addEventListener("click", () => {
         const { dateStr: today } = getSaoPauloNowParts();
-        const dateStr = document.getElementById("scheduleDateInput")?.value || today;
-        await toggleOffDay(dateStr);
+        toggleOffDay(document.getElementById("scheduleDateInput")?.value || today);
       });
 
-      document.getElementById("btnToggleTodayOff")?.addEventListener("click", async () => {
+      document.getElementById("btnToggleTodayOff")?.addEventListener("click", () => {
         const { dateStr: today } = getSaoPauloNowParts();
         const schedEl = document.getElementById("scheduleDateInput");
         if (schedEl) schedEl.value = today;
-        await toggleOffDay(today);
+        toggleOffDay(today);
       });
 
-      document.getElementById("offDaysList")?.addEventListener("click", async (e) => {
+      document.getElementById("offDaysList")?.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-remove-off-date]");
         if (!btn) return;
         const dateStr = btn.getAttribute("data-remove-off-date");
-        if (dateStr && isOffDay(dateStr)) {
-          await toggleOffDay(dateStr);
-        }
+        if (dateStr && isOffDay(dateStr)) toggleOffDay(dateStr);
       });
 
       document.getElementById("manualDateInput")?.addEventListener("change", (e) => {
         prefillOverrideForDate(e.target.value || "");
       });
 
-      document.getElementById("btnClearDateRecord")?.addEventListener("click", async () => {
-        const dateStr = document.getElementById("manualDateInput")?.value || "";
-        await clearDateRecords(dateStr);
+      document.getElementById("btnClearDateRecord")?.addEventListener("click", () => {
+        clearDateRecords(document.getElementById("manualDateInput")?.value || "");
       });
 
-      PUNCH_ORDER.forEach(bindStageUpload);
+      for (let i = 0; i < PUNCH_ORDER.length; i++) bindStageUpload(PUNCH_ORDER[i]);
 
       document.getElementById("stagePhotosStrip")?.addEventListener("click", (e) => {
+        if (!state.adminUnlocked) {
+          openAdminAuthModal(false);
+          return;
+        }
         const btn = e.target.closest("[data-clear-stage]");
         if (!btn) return;
         const type = btn.getAttribute("data-clear-stage");
@@ -2471,7 +2918,6 @@
 
       document.getElementById("btnTestCameraOnly")?.addEventListener("click", () => {
         const { dateStr, timeStr } = getSaoPauloNowParts();
-        showToast("ABRINDO CÂMERA (MODO TESTE)...", "info");
         openCameraModalSync(null, { dateStr, timeStr, type: "TESTE" }, true);
       });
 
@@ -2522,23 +2968,22 @@
 
       document.getElementById("btnCancelDuplicate")?.addEventListener("click", hideDuplicateWarning);
 
-      document.getElementById("btnConfirmDuplicate")?.addEventListener("click", async () => {
+      document.getElementById("btnConfirmDuplicate")?.addEventListener("click", () => {
         const pending = state.pendingDuplicatePayload;
-        if (!pending) return;
-        await registerPunch({ ...pending, skipSequenceCheck: true });
+        if (pending) registerPunch({ ...pending, skipSequenceCheck: true });
       });
 
-      document.getElementById("btnRetrySync")?.addEventListener("click", async () => {
+      document.getElementById("btnRetrySync")?.addEventListener("click", () => {
         showToast("SINCRONIZANDO SQLITE -> FIREBASE...", "info");
         startListeners();
-        await syncSqliteQueueToFirebase();
+        syncSqliteQueueToFirebase();
       });
 
-      window.addEventListener("online", async () => {
+      window.addEventListener("online", () => {
         state.offlineMode = false;
         updateConnectionUI();
         startListeners();
-        await syncSqliteQueueToFirebase();
+        syncSqliteQueueToFirebase();
       });
 
       window.addEventListener("offline", () => {
@@ -2548,20 +2993,20 @@
         updateConnectionUI();
       });
 
-      document.getElementById("btnSmartPunch")?.addEventListener("click", async () => {
+      document.getElementById("btnSmartPunch")?.addEventListener("click", () => {
         const { dateStr, timeStr } = getSaoPauloNowParts();
         const dayPunches = Object.values(state.punches).filter((p) => p.dateStr === dateStr);
-        await registerPunch({ dateStr, timeStr, type: getNextPunchType(dayPunches), openCameraAfter: true, skipSequenceCheck: false });
+        registerPunch({ dateStr, timeStr, type: getNextPunchType(dayPunches), openCameraAfter: true, skipSequenceCheck: false });
       });
 
       document.querySelectorAll(".punch-type-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
+        btn.addEventListener("click", () => {
           const { dateStr, timeStr } = getSaoPauloNowParts();
-          await registerPunch({ dateStr, timeStr, type: btn.getAttribute("data-punch-type"), openCameraAfter: true, skipSequenceCheck: false });
+          registerPunch({ dateStr, timeStr, type: btn.getAttribute("data-punch-type"), openCameraAfter: true, skipSequenceCheck: false });
         });
       });
 
-      document.getElementById("manualPunchForm")?.addEventListener("submit", async (e) => {
+      document.getElementById("manualPunchForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const dateStr = document.getElementById("manualDateInput")?.value || "";
         const entries = [
@@ -2570,7 +3015,7 @@
           { type: "ALMOCO_RETORNO", timeStr: document.getElementById("manualAlmocoRetornoInput")?.value || "", photoData: state.stagePhotos.ALMOCO_RETORNO || "" },
           { type: "SAIDA", timeStr: document.getElementById("manualSaidaInput")?.value || "", photoData: state.stagePhotos.SAIDA || "" }
         ];
-        await saveOverrideBatch({ dateStr, entries });
+        saveOverrideBatch({ dateStr, entries });
       });
     }
 
@@ -2578,16 +3023,20 @@
       const clockEl = document.getElementById("liveClockDisplay");
       const dateEl = document.getElementById("liveDateDisplay");
       let lastDay = "";
+      let lastMinute = "";
       const tick = () => {
         const p = getSaoPauloNowParts();
         if (clockEl) clockEl.textContent = p.fullTimeStr;
-        if (dateEl) dateEl.textContent = p.humanDate;
-        if (p.dateStr !== lastDay) {
+        if (dateEl && p.dateStr !== lastDay) {
+          dateEl.textContent = p.humanDate;
           lastDay = p.dateStr;
           renderSchedulePanel();
           renderTodaySummary();
         }
-        checkEveOffDayAlert(p);
+        if (p.timeStr !== lastMinute) {
+          lastMinute = p.timeStr;
+          checkEveOffDayAlert(p);
+        }
       };
       tick();
       setInterval(tick, 1000);
@@ -2596,6 +3045,7 @@
     setupPwaManifest();
     initLayoutTheme();
     initCardOpacity();
+    renderAdminGateUI();
     initInputs();
     bindEvents();
     startClock();
